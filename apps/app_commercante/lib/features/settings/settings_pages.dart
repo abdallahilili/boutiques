@@ -135,7 +135,8 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
       appBar: AppBar(title: Text(l10n.shopProfile)),
       body: Form(
         key: _key,
-        child: ListView(padding: const EdgeInsets.all(16), children: [
+        // Pas de ListView : elle détruit les champs hors écran, qui échappent alors à la validation.
+        child: SingleChildScrollView(padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             const ShopLogoAvatar(radius: 40),
             const SizedBox(width: 16),
@@ -175,7 +176,7 @@ class _ShopProfilePageState extends State<ShopProfilePage> {
           SwitchListTile(contentPadding: EdgeInsets.zero, title: Text(l10n.allowNegativeStock), value: _negative, onChanged: (v) => setState(() => _negative = v)),
           const SizedBox(height: 16),
           FilledButton(onPressed: _saving ? null : _save, child: Text(l10n.save)),
-        ]),
+        ])),
       ),
     );
   }

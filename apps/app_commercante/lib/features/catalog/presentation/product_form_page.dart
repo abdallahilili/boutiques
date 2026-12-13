@@ -24,12 +24,14 @@ class ProductFormPage extends StatefulWidget {
 
 class _ProductFormPageState extends State<ProductFormPage> {
   final _formKey = GlobalKey<FormState>();
+  final _scroll = ScrollController();
   late final ProductFormController _c = Get.put(ProductFormController(Get.find(), Get.find(), Get.find(), Get.arguments as String?));
   final _shop = Get.find<ShopController>();
 
   @override
   void dispose() {
     Get.delete<ProductFormController>();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -47,7 +49,12 @@ class _ProductFormPageState extends State<ProductFormPage> {
 
   Future<void> _save() async {
     final l10n = AppLocalizations.of(context);
-    if (!(_formKey.currentState?.validate() ?? false)) return;
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      // Seul le nom est obligatoire ; son champ est en haut, souvent hors écran quand on enregistre.
+      showMessage(l10n.nameRequired, error: true);
+      await _scroll.animateTo(0, duration: const Duration(milliseconds: 300), curve: Curves.easeOut);
+      return;
+    }
     try {
       await _c.save();
       showMessage(l10n.saved);
@@ -167,7 +174,8 @@ class _ProductFormPageState extends State<ProductFormPage> {
         if (_c.error.value != null) return ErrorView(message: friendlyError(l10n, _c.error.value!), onRetry: _c.load);
         return Form(
           key: _formKey,
-          child: ListView(padding: const EdgeInsets.all(16), children: [
+          // Pas de ListView : elle détruit les champs hors écran, qui échappent alors à la validation.
+          child: SingleChildScrollView(controller: _scroll, padding: const EdgeInsets.all(16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             BilingualNameFields(arabic: _c.nameAr, french: _c.nameFr),
             const SizedBox(height: 12),
             TextFormField(controller: _c.descriptionAr, maxLines: 2, textDirection: TextDirection.rtl, decoration: InputDecoration(labelText: l10n.descriptionAr)),
@@ -199,7 +207,13 @@ class _ProductFormPageState extends State<ProductFormPage> {
                         ]),
                       ),
                     for (final image in _c.newImages)
-                      Padding(padding: const EdgeInsetsDirectional.only(end: 8), child: ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.memory(image.bytes, width: 88, height: 88, fit: BoxFit.cover))),
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 8),
+                        child: Stack(children: [
+                          ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.memory(image.bytes, width: 88, height: 88, fit: BoxFit.cover)),
+                          PositionedDirectional(top: 0, end: 0, child: InkWell(onTap: _c.saving.value ? null : () => _c.newImages.remove(image), child: const CircleAvatar(radius: 11, backgroundColor: Colors.black54, child: Icon(Icons.close, size: 14, color: Colors.white)))),
+                        ]),
+                      ),
                     InkWell(
                       onTap: _c.pickImages,
                       child: Container(width: 88, height: 88, decoration: BoxDecoration(border: Border.all(color: Theme.of(context).colorScheme.outline), borderRadius: BorderRadius.circular(8)), child: const Icon(Icons.add_a_photo_outlined)),
@@ -225,7 +239,7 @@ class _ProductFormPageState extends State<ProductFormPage> {
                 ])),
             const SizedBox(height: 24),
             Obx(() => FilledButton(onPressed: _c.saving.value ? null : _save, child: Text(l10n.save))),
-          ]),
+          ])),
         );
       }),
     );

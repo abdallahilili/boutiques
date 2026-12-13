@@ -112,3 +112,6 @@ Voir [docs/guide_deploiement.md](docs/guide_deploiement.md) : projet Supabase, m
 ## Licences tierces
 
 - Police **Amiri** (SIL Open Font License 1.1) : `assets/fonts/` (mobile) et `public/fonts/` (web), utilisée pour l'arabe dans les PDF.
+
+--
+flutter build apk --release --dart-define-from-file=.env

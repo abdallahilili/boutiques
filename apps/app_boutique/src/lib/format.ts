@@ -31,6 +31,12 @@ export function formaterMontant(montant: number, devise: string, langue: string)
   }
 }
 
+/** Remise affichée sur une carte produit (entier en %), 0 si le prix n'est pas réellement réduit. */
+export function pourcentageRemise(prix: number | null | undefined, prixNormal: number | null | undefined): number {
+  if (!prix || !prixNormal || prixNormal <= prix) return 0
+  return Math.round((1 - prix / prixNormal) * 100)
+}
+
 export function formaterDate(valeur: string, langue: string): string {
   return new Intl.DateTimeFormat(localeDe(langue), { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(valeur))
 }

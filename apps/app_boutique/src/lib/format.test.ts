@@ -1,4 +1,4 @@
-import { urlImage } from './format'
+import { pourcentageRemise, urlImage } from './format'
 
 describe('urlImage', () => {
   afterEach(() => vi.unstubAllEnvs())
@@ -18,5 +18,19 @@ describe('urlImage', () => {
   it('garde une URL absolue et ignore un chemin vide', () => {
     expect(urlImage('https://exemple.com/a.png')).toBe('https://exemple.com/a.png')
     expect(urlImage(null)).toBeUndefined()
+  })
+})
+
+describe('pourcentageRemise', () => {
+  it('arrondit la remise en pourcentage', () => {
+    expect(pourcentageRemise(800, 1000)).toBe(20)
+    expect(pourcentageRemise(667, 1000)).toBe(33)
+  })
+
+  it('vaut 0 sans réduction réelle ou sans prix', () => {
+    expect(pourcentageRemise(1000, 1000)).toBe(0)
+    expect(pourcentageRemise(1200, 1000)).toBe(0)
+    expect(pourcentageRemise(null, 1000)).toBe(0)
+    expect(pourcentageRemise(800, null)).toBe(0)
   })
 })
