@@ -78,7 +78,7 @@ Aucun secret n'est commité : seuls les `.env.example` le sont.
 | --- | --- | --- |
 | `apps/app_admin/.env`, `apps/app_boutique/.env` | `VITE_SUPABASE_URL` | URL du projet Supabase |
 | | `VITE_SUPABASE_PUBLISHABLE_KEY` | Clé **publique** (anon / publishable) |
-| `apps/app_boutique/.env` | `VITE_DOMAINE_BASE` | Domaine de base des sous-domaines (`plateforme.com`, `localhost` en dev) |
+| `apps/app_admin/.env`, `apps/app_boutique/.env` | `VITE_DOMAINE_BASE` | Domaine de base des sous-domaines (`plateforme.com`, `localhost` en dev) |
 | | `VITE_BOUTIQUE_SLUG` | (dev) boutique par défaut quand l'URL n'a pas de sous-domaine |
 | `apps/app_commercante/.env` | `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` | Injectées par `--dart-define-from-file=.env` |
 | `supabase/functions/.env` | `PIN_SECRET` | Poivre de conversion du code à 4 chiffres en secret d'authentification (≥ 16 car., **ne jamais changer** en production) |

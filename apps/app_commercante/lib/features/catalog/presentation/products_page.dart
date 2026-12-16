@@ -26,7 +26,7 @@ class _ProductsPageState extends State<ProductsPage> {
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
 
     return Scaffold(
-      floatingActionButton: Obx(() => shop.can('produits.ecrire') && !shop.readOnly ? FloatingActionButton(onPressed: () => Get.toNamed(Routes.productForm), child: const Icon(Icons.add)) : const SizedBox.shrink()),
+      floatingActionButton: Obx(() => shop.can('produits.ecrire') && !shop.readOnly ? FloatingActionButton(heroTag: 'fab-produits', onPressed: () => Get.toNamed(Routes.productForm), child: const Icon(Icons.add)) : const SizedBox.shrink()),
       body: Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),

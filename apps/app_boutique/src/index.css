@@ -1,4 +1,11 @@
 @import "tailwindcss";
+@import "@fontsource/plus-jakarta-sans/400.css";
+@import "@fontsource/plus-jakarta-sans/500.css";
+@import "@fontsource/plus-jakarta-sans/600.css";
+@import "@fontsource/plus-jakarta-sans/700.css";
+@import "@fontsource/tajawal/400.css";
+@import "@fontsource/tajawal/500.css";
+@import "@fontsource/tajawal/700.css";
 
 @font-face {
   font-family: "Amiri";
@@ -21,23 +28,24 @@
   --color-secondaire: var(--b-secondaire);
   --color-danger: var(--b-danger);
   --color-succes: var(--b-succes);
+  --color-promo: #f0451f;
   --radius-boutique: var(--b-rayon);
   --font-sans: var(--b-police);
 }
 
 :root {
-  --b-fond: #ffffff;
-  --b-surface: #f8f7f5;
-  --b-bordure: #e5e2dc;
-  --b-texte: #1d1b19;
-  --b-discret: #6b665f;
-  --b-primaire: #8a3b5c;
+  --b-fond: #f4f4f5;
+  --b-surface: #ffffff;
+  --b-bordure: #e8e8eb;
+  --b-texte: #141416;
+  --b-discret: #6e6e76;
+  --b-primaire: #141416;
   --b-primaire-texte: #ffffff;
   --b-secondaire: #c9a24b;
   --b-danger: #b42318;
   --b-succes: #067647;
-  --b-rayon: 0.75rem;
-  --b-police: "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+  --b-rayon: 0.875rem;
+  --b-police: "Plus Jakarta Sans", Tajawal, "Segoe UI", system-ui, sans-serif;
 }
 
 body {
@@ -48,13 +56,32 @@ body {
 
 @layer components {
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-boutique border border-bordure bg-surface px-4 py-2 text-sm font-medium transition hover:opacity-80 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-boutique border border-bordure bg-surface px-4 py-2 text-sm font-medium transition hover:opacity-80 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-primaire {
     @apply border-transparent bg-primaire text-primaire-texte;
   }
+  .btn-contour {
+    @apply border-texte bg-surface;
+  }
+  .btn-large {
+    @apply min-h-12 px-3 py-2 text-[13px] font-semibold;
+  }
+  /* Coins des cartes : suivent le thème sans devenir des ellipses avec « pilule ». */
+  .coin {
+    border-radius: min(var(--b-rayon), 1.1rem);
+  }
+  .puce {
+    @apply shrink-0 rounded-full border border-bordure bg-surface px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition;
+  }
+  .puce-active {
+    @apply border-texte bg-texte text-surface;
+  }
+  .rond {
+    @apply inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-surface/90 shadow-sm backdrop-blur transition active:scale-90;
+  }
   .input {
-    @apply w-full rounded-boutique border border-bordure bg-fond px-3 py-2 text-sm outline-none focus:border-primaire focus:ring-2 focus:ring-primaire/30;
+    @apply w-full rounded-boutique border border-bordure bg-surface px-3 py-2 text-sm outline-none focus:border-primaire focus:ring-2 focus:ring-primaire/30;
   }
   .carte {
     @apply rounded-boutique border border-bordure bg-surface p-4;
@@ -62,4 +89,8 @@ body {
   .etiquette {
     @apply mb-1 block text-sm font-medium text-discret;
   }
+}
+
+@utility sans-barre {
+  scrollbar-width: none;
 }

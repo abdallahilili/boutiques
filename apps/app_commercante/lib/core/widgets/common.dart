@@ -24,6 +24,30 @@ class EmptyState extends StatelessWidget {
       );
 }
 
+/// Cartes sur deux colonnes, hautes comme leur contenu : un titre sur deux lignes ou un grand
+/// texte système agrandit la rangée au lieu de déborder (ce qu'une grille à ratio fixe ne fait pas).
+class TwoColumnGrid extends StatelessWidget {
+  const TwoColumnGrid({super.key, required this.children, this.spacing = 8});
+
+  final List<Widget> children;
+  final double spacing;
+
+  @override
+  Widget build(BuildContext context) => Column(children: [
+        for (var i = 0; i < children.length; i += 2)
+          Padding(
+            padding: EdgeInsets.only(top: i == 0 ? 0 : spacing),
+            child: IntrinsicHeight(
+              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Expanded(child: children[i]),
+                SizedBox(width: spacing),
+                Expanded(child: i + 1 < children.length ? children[i + 1] : const SizedBox.shrink()),
+              ]),
+            ),
+          ),
+      ]);
+}
+
 class ErrorView extends StatelessWidget {
   const ErrorView({super.key, required this.message, this.onRetry});
 

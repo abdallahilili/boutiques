@@ -191,7 +191,7 @@ class _ReportsPageState extends State<ReportsPage> {
               if (snapshot.connectionState != ConnectionState.done) const Padding(padding: EdgeInsets.all(48), child: Center(child: CircularProgressIndicator())),
               if (snapshot.hasError) ErrorView(message: friendlyError(l10n, snapshot.error!), onRetry: _reload),
               if (data != null) ...[
-                GridView.count(crossAxisCount: 2, shrinkWrap: true, physics: const NeverScrollableScrollPhysics(), childAspectRatio: 2.2, mainAxisSpacing: 8, crossAxisSpacing: 8, children: [
+                TwoColumnGrid(children: [
                   metric(l10n.revenue, money(data.summary.revenue)),
                   metric(l10n.salesCount, '${data.summary.salesCount}'),
                   metric(l10n.grossMargin, money(data.summary.margin)),

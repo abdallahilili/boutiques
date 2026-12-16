@@ -1,9 +1,12 @@
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../core/session/shop_controller.dart';
 import '../../core/types/database_types.dart';
 import '../../core/util/format.dart';
+import '../reports/data/reports_service.dart';
+import '../reports/domain/report_models.dart';
 
 /// Indicateurs de l'accueil. Les montants sont nuls pour les rôles sans « rapports.financiers ».
 class DashboardStats {
@@ -55,6 +58,54 @@ class HomeController extends GetxController {
   final loading = false.obs;
   final error = Rxn<Object>();
 
+  /// Chiffre d'affaires de la période choisie (même calcul que la page Rapports, avoirs déduits).
+  late final _reports = ReportsService(_client);
+  final period = ReportPeriod.of(ReportPeriodKind.today, DateTime.now()).obs;
+  final revenue = Rxn<ReportSummary>();
+  final revenueLoading = false.obs;
+  final revenueError = Rxn<Object>();
+  int _revenueRequest = 0;
+
+  /// Montant du chiffre d'affaires masqué (à l'abri des regards), mémorisé sur l'appareil.
+  static const _hiddenKey = 'ca_masque';
+  final amountHidden = false.obs;
+
+  @override
+  void onInit() {
+    super.onInit();
+    SharedPreferences.getInstance().then((prefs) => amountHidden.value = prefs.getBool(_hiddenKey) ?? false);
+  }
+
+  Future<void> toggleAmount() async {
+    amountHidden.toggle();
+    await (await SharedPreferences.getInstance()).setBool(_hiddenKey, amountHidden.value);
+  }
+
+  Future<void> selectPeriod(ReportPeriodKind kind, {DateTime? start, DateTime? end}) {
+    period.value = ReportPeriod.of(kind, DateTime.now(), customStart: start, customEnd: end);
+    revenue.value = null;
+    return loadRevenue();
+  }
+
+  Future<void> loadRevenue() async {
+    // Si la période change pendant le chargement, seule la dernière réponse compte.
+    final request = ++_revenueRequest;
+    revenueLoading.value = true;
+    revenueError.value = null;
+    try {
+      // « Aujourd'hui », « 7 jours » et « Ce mois » suivent la date du jour (application restée ouverte).
+      final current = period.value.kind == ReportPeriodKind.custom ? period.value : ReportPeriod.of(period.value.kind, DateTime.now());
+      final summary = await _reports.summary(_shop.shopId, current);
+      if (request != _revenueRequest) return;
+      period.value = current;
+      revenue.value = summary;
+    } catch (e) {
+      if (request == _revenueRequest) revenueError.value = e;
+    } finally {
+      if (request == _revenueRequest) revenueLoading.value = false;
+    }
+  }
+
   Future<void> load() async {
     if (loading.value || _shop.active.value == null) return;
     loading.value = true;
@@ -62,6 +113,7 @@ class HomeController extends GetxController {
     try {
       final json = await _client.rpc(Rpc.tableauDeBord, params: {'p_boutique_id': _shop.shopId}) as Map<String, dynamic>;
       stats.value = DashboardStats.fromJson(json);
+      if (stats.value!.hasFinancials) await loadRevenue();
     } catch (e) {
       error.value = e;
     } finally {

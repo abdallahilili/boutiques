@@ -2750,6 +2750,18 @@ abstract class AppLocalizations {
   /// **'فترة مخصصة'**
   String get periodCustom;
 
+  /// No description provided for @showAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'إظهار المبلغ'**
+  String get showAmount;
+
+  /// No description provided for @hideAmount.
+  ///
+  /// In ar, this message translates to:
+  /// **'إخفاء المبلغ'**
+  String get hideAmount;
+
   /// No description provided for @grossMargin.
   ///
   /// In ar, this message translates to:

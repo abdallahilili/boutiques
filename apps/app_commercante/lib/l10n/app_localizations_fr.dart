@@ -1413,6 +1413,12 @@ class AppLocalizationsFr extends AppLocalizations {
   String get periodCustom => 'Personnalisé';
 
   @override
+  String get showAmount => 'Afficher le montant';
+
+  @override
+  String get hideAmount => 'Masquer le montant';
+
+  @override
   String get grossMargin => 'Marge brute';
 
   @override

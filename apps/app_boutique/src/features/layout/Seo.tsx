@@ -35,7 +35,7 @@ export function Seo({ titre, description, image, jsonLd, noindex }: Props) {
       <meta property="og:type" content={jsonLd ? 'product' : 'website'} />
       {visuel && <meta property="og:image" content={visuel} />}
       <meta name="twitter:card" content={visuel ? 'summary_large_image' : 'summary'} />
-      <meta name="theme-color" content={getComputedStyle(document.documentElement).getPropertyValue('--b-primaire').trim() || '#8a3b5c'} />
+      <meta name="theme-color" content={getComputedStyle(document.documentElement).getPropertyValue('--b-primaire').trim() || '#0b0f0e'} />
       {favicon && <link rel="icon" href={favicon} />}
       {jsonLd && <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>}
     </Helmet>

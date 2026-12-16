@@ -1,10 +1,12 @@
 import { useState, type FormEvent } from 'react'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { supabase } from '@/lib/supabase'
 import { ErreurFonction, invoquerFonction } from '@/lib/fonctions'
 import { formaterDate, motifRecherche, nomLocalise } from '@/lib/format'
 import { TAILLE_PAGE, useListe } from '@/lib/useListe'
+import { useBoutiques } from '@/lib/useBoutiques'
+import { urlBoutique } from '@/lib/urlBoutique'
 import { useAuth } from '@/features/auth/AuthProvider'
 import { DataTable } from '@/components/DataTable'
 import { Dialog } from '@/components/Dialog'
@@ -94,6 +96,28 @@ export function CommercantesPage() {
     return q
   })
 
+  // Adresses en ligne des boutiques des commerçantes affichées (une commerçante peut en avoir plusieurs).
+  const { boutiques } = useBoutiques()
+  const affichees = new Set(liste.lignes.map((c) => c.id))
+  const boutiquesAffichees = boutiques.filter((b) => affichees.has(b.commercante_id))
+  const ids = boutiquesAffichees.map((b) => b.id)
+  const domaines = useQuery({
+    queryKey: ['domaines_boutique', 'urls', ids],
+    enabled: ids.length > 0,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('domaines_boutique')
+        .select('boutique_id, sous_domaine, domaine_personnalise, statut_dns').in('boutique_id', ids).eq('principal', true)
+      if (error) throw new Error(error.message)
+      return data
+    },
+  })
+  const urlsDe = (commercanteId: string) => boutiquesAffichees
+    .filter((b) => b.commercante_id === commercanteId)
+    .flatMap((b) => {
+      const d = domaines.data?.find((x) => x.boutique_id === b.id)
+      return d ? [urlBoutique(d)] : []
+    })
+
   const basculer = useMutation({
     mutationFn: async (c: Tables<'commercantes'>) => {
       const desactiver = c.statut === 'active'
@@ -124,11 +148,21 @@ export function CommercantesPage() {
         </select>
         <button className="btn btn-primaire" onClick={() => setCreation(true)}>{t('commercantes.nouvelle')}</button>
       </TitrePage>
-      <MessageErreur erreur={liste.erreur ?? (basculer.error as Error | null) ?? (reinitialiser.error as Error | null)} />
+      <MessageErreur erreur={liste.erreur ?? (domaines.error as Error | null) ?? (basculer.error as Error | null) ?? (reinitialiser.error as Error | null)} />
       <DataTable
         colonnes={[
           { cle: 'nom', titre: t('commun.nom_fr'), rendu: (c) => nomLocalise(c, i18n.language) },
           { cle: 'tel', titre: t('commun.telephone'), rendu: (c) => <span dir="ltr">{c.telephone}</span> },
+          {
+            cle: 'url', titre: t('commercantes.url_boutique'), rendu: (c) => {
+              const urls = urlsDe(c.id)
+              return urls.length ? (
+                <div className="flex flex-col" dir="ltr">
+                  {urls.map((url) => <a key={url} className="text-primaire underline" href={url} target="_blank" rel="noreferrer">{url.replace(/^https?:\/\//, '')}</a>)}
+                </div>
+              ) : '—'
+            },
+          },
           { cle: 'ville', titre: t('commun.ville'), rendu: (c) => c.ville ?? '—' },
           { cle: 'statut', titre: t('commun.statut'), rendu: (c) => <Statut valeur={c.statut} /> },
           { cle: 'date', titre: t('commun.date'), rendu: (c) => formaterDate(c.cree_le, i18n.language) },

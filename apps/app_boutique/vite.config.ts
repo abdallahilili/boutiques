@@ -17,7 +17,7 @@ export default defineConfig({
         start_url: '/',
         display: 'standalone',
         background_color: '#ffffff',
-        theme_color: '#8a3b5c',
+        theme_color: '#0b0f0e',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' },
@@ -25,7 +25,7 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
-        globPatterns: ['**/*.{js,css,html,svg,png,ttf}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ttf,woff2}'],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.includes('/storage/v1/render/image/') || url.pathname.includes('/storage/v1/object/public/'),

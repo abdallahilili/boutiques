@@ -9,9 +9,13 @@ import '../../core/widgets/common.dart';
 import '../../l10n/app_localizations.dart';
 import '../auth/presentation/auth_controller.dart';
 import '../catalog/presentation/products_page.dart';
+import '../reports/domain/report_models.dart';
+import 'dashboard_cards.dart';
+import '../notifications/notification_bell.dart';
 import '../pos/presentation/pos_page.dart';
 import '../stock/presentation/stock_page.dart';
 import 'home_controller.dart';
+import 'shop_menu.dart';
 
 /// Coque de navigation : Accueil, Vente (POS), Produits, Stock, Plus.
 class HomePage extends StatefulWidget {
@@ -32,8 +36,9 @@ class _HomePageState extends State<HomePage> {
 
     return Scaffold(
       appBar: AppBar(
+        leading: const ShopMenu(),
         title: Obx(() => Text(_index == 0 ? localName(shop.active.value?.nomAr, shop.active.value?.nomFr, arabic: Localizations.localeOf(context).languageCode == 'ar') : titles[_index])),
-        actions: [const _SyncIndicator(), if (shop.shops.length > 1) const _ShopSwitcher()],
+        actions: [const NotificationBell(), const _SyncIndicator(), if (shop.shops.length > 1) const _ShopSwitcher()],
       ),
       body: Column(children: [
         const StatusBanners(),
@@ -109,25 +114,17 @@ class _DashboardTabState extends State<DashboardTab> {
     _controller.load();
   }
 
+  Future<void> _selectPeriod(ReportPeriodKind kind) async {
+    if (kind != ReportPeriodKind.custom) return _controller.selectPeriod(kind);
+    final current = _controller.period.value;
+    final picked = await showDateRangePicker(context: context, firstDate: DateTime(2020), lastDate: DateTime.now().add(const Duration(days: 1)), initialDateRange: DateTimeRange(start: current.start, end: current.end));
+    if (picked != null) await _controller.selectPeriod(kind, start: picked.start, end: picked.end);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final shop = Get.find<ShopController>();
-
-    Widget metric(String label, String value, {IconData? icon, Color? color, VoidCallback? onTap}) => Card(
-          child: InkWell(
-            borderRadius: BorderRadius.circular(12),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Row(children: [if (icon != null) Icon(icon, size: 18, color: color), if (icon != null) const SizedBox(width: 6), Expanded(child: Text(label, style: Theme.of(context).textTheme.labelMedium))]),
-                const SizedBox(height: 6),
-                Text(value, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold)),
-              ]),
-            ),
-          ),
-        );
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -143,24 +140,37 @@ class _DashboardTabState extends State<DashboardTab> {
         }
         String money(double? v) => formatMoney(v ?? 0, currency: shop.currency, decimals: shop.decimals);
         return ListView(padding: const EdgeInsets.all(12), children: [
-          GridView.count(
-            crossAxisCount: 2,
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            childAspectRatio: 1.9,
-            mainAxisSpacing: 8,
-            crossAxisSpacing: 8,
-            children: [
-              if (stats.hasFinancials) metric('${l10n.revenue} · ${l10n.dashboardToday}', money(stats.revenueToday), icon: Icons.payments_outlined),
-              if (stats.hasFinancials) metric('${l10n.revenue} · ${l10n.dashboardWeek}', money(stats.revenueWeek), icon: Icons.date_range_outlined),
-              if (stats.hasFinancials) metric('${l10n.revenue} · ${l10n.dashboardMonth}', money(stats.revenueMonth), icon: Icons.calendar_month_outlined),
-              metric(l10n.salesCount, '${stats.salesToday}', icon: Icons.receipt_long_outlined),
-              metric(l10n.outOfStock, '${stats.outOfStock}', icon: Icons.production_quantity_limits, color: Colors.red),
-              metric(l10n.lowStock, '${stats.lowStock}', icon: Icons.trending_down, color: Colors.orange),
-              metric(l10n.ordersToProcess, '${stats.ordersToProcess}', icon: Icons.shopping_bag_outlined, onTap: () => Get.toNamed(Routes.orders)),
-              if (stats.hasFinancials) metric(l10n.unpaidCustomers, money(stats.unpaid), icon: Icons.account_balance_wallet_outlined, onTap: () => Get.toNamed(Routes.customers)),
-            ],
+          if (stats.hasFinancials) ...[
+            Obx(() {
+              final summary = _controller.revenue.value;
+              return RevenueCard(
+                period: _controller.period.value,
+                amount: summary == null ? null : money(summary.revenue),
+                salesCount: summary?.salesCount,
+                loading: _controller.revenueLoading.value,
+                failed: _controller.revenueError.value != null,
+                onSelect: _selectPeriod,
+                onRetry: _controller.loadRevenue,
+                hidden: _controller.amountHidden.value,
+                onToggleHidden: _controller.toggleAmount,
+              );
+            }),
+            const SizedBox(height: 8),
+          ],
+          IntrinsicHeight(
+            child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              Expanded(child: StatCard(centered: true, label: l10n.salesCount, value: '${stats.salesToday}', icon: Icons.receipt_long_outlined)),
+              const SizedBox(width: 8),
+              Expanded(child: StatCard(centered: true, label: l10n.outOfStock, value: '${stats.outOfStock}', icon: Icons.production_quantity_limits, color: Colors.red)),
+              const SizedBox(width: 8),
+              Expanded(child: StatCard(centered: true, label: l10n.lowStock, value: '${stats.lowStock}', icon: Icons.trending_down, color: Colors.orange)),
+            ]),
           ),
+          const SizedBox(height: 8),
+          TwoColumnGrid(children: [
+            StatCard(label: l10n.ordersToProcess, value: '${stats.ordersToProcess}', icon: Icons.shopping_bag_outlined, onTap: () => Get.toNamed(Routes.orders)),
+            if (stats.hasFinancials) StatCard(label: l10n.unpaidCustomers, value: money(stats.unpaid), icon: Icons.account_balance_wallet_outlined, onTap: () => Get.toNamed(Routes.customers)),
+          ]),
           const SizedBox(height: 16),
           Text(l10n.shortcuts, style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),

@@ -157,7 +157,8 @@ class InvoiceData {
     );
   }
 
-  /// Message texte pour WhatsApp (sans pièce jointe) : numéro, total et reste dû.
+  /// Message texte pour WhatsApp (sans pièce jointe) : en-tête, articles, totaux et reste dû.
+  /// Les lignes de calcul n'ont pas de libellé arabe, pour que WhatsApp les affiche dans le bon ordre.
   String summaryText({required bool arabic}) {
     String money(double v) => formatMoney(v, currency: currency, decimals: decimals);
     final title = switch (type) {
@@ -167,12 +168,25 @@ class InvoiceData {
       'ticket' => arabic ? 'تذكرة' : 'Ticket',
       _ => arabic ? 'فاتورة' : 'Facture',
     };
-    final lines = <String>[
+    final labels = arabic ? (date: 'التاريخ', customer: 'الزبونة', subtotal: 'المجموع الفرعي', discount: 'تخفيض', total: 'المجموع', paid: 'المدفوع', due: 'المتبقي') : (date: 'Date', customer: 'Cliente', subtotal: 'Sous-total', discount: 'Remise', total: 'Total', paid: 'Payé', due: 'Reste dû');
+    final owes = remaining > 0 && (type == 'facture' || type == 'ticket');
+    final day = date.toLocal();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return <String>[
       '$title ${number ?? ''}',
-      '${arabic ? 'المجموع' : 'Total'} : ${money(total)}',
-      if (remaining > 0 && (type == 'facture' || type == 'ticket')) '${arabic ? 'المتبقي' : 'Reste dû'} : ${money(remaining)}',
+      '${labels.date} : ${two(day.day)}/${two(day.month)}/${day.year}',
+      if ((customerName ?? '').isNotEmpty) '${labels.customer} : $customerName',
+      '',
+      for (final l in lines) ...[
+        '• ${localName(l.labelAr, l.labelFr, arabic: arabic)}',
+        '${formatQuantity(l.quantity)} × ${money(l.unitPrice)}${l.discount > 0 ? ' - ${money(l.discount)}' : ''} = ${money(l.total)}',
+      ],
+      '',
+      if (discount > 0) ...['${labels.subtotal} : ${money(subtotal)}', '${labels.discount} : ${money(discount)}'],
+      '${labels.total} : ${money(total)}',
+      if (owes && paid > 0) '${labels.paid} : ${money(paid)}',
+      if (owes) '${labels.due} : ${money(remaining)}',
       localName(shopNameAr, shopNameFr, arabic: arabic),
-    ];
-    return lines.join('\n');
+    ].join('\n');
   }
 }

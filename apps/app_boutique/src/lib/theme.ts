@@ -19,8 +19,8 @@ export interface MiseEnPage {
 
 const HEX = /^#[0-9a-fA-F]{6}$/
 
+/** « systeme » (valeur par défaut) n'est volontairement pas listée : la boutique garde la police du design. */
 const POLICES: Record<string, string> = {
-  systeme: '"Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif',
   serif: 'Georgia, "Times New Roman", Amiri, serif',
   naskh: 'Amiri, "Traditional Arabic", Georgia, serif',
   arrondie: '"Trebuchet MS", "Segoe UI", Tahoma, system-ui, sans-serif',

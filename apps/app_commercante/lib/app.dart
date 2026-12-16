@@ -18,8 +18,11 @@ class BoutiquesApp extends StatelessWidget {
   Widget build(BuildContext context) {
     final locale = Get.find<LocaleController>();
     final appearance = Get.find<ThemeController>();
-    return Obx(
-      () => GetMaterialApp(
+    return Obx(() {
+      // GetMaterialApp préfère `Get.locale`, figé au démarrage : sans cela, le changement
+      // de langue ne s'appliquerait qu'au prochain lancement.
+      Get.locale = locale.locale.value;
+      return GetMaterialApp(
         debugShowCheckedModeBanner: false,
         onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
         theme: AppTheme.light(appearance.seed.value),
@@ -36,7 +39,7 @@ class BoutiquesApp extends StatelessWidget {
         ],
         initialRoute: initialRoute,
         getPages: AppPages.routes,
-      ),
-    );
+      );
+    });
   }
 }

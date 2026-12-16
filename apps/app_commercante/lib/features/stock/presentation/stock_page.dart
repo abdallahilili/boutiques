@@ -37,7 +37,7 @@ class _StockPageState extends State<StockPage> {
                 PopupMenuItem(value: Routes.stockOut, child: Text(l10n.stockOutTitle)),
                 PopupMenuItem(value: Routes.inventory, child: Text(l10n.inventoryTitle)),
               ],
-              child: FloatingActionButton.extended(onPressed: null, icon: const Icon(Icons.swap_vert), label: Text(l10n.stockActions)),
+              child: FloatingActionButton.extended(heroTag: 'fab-stock', onPressed: null, icon: const Icon(Icons.swap_vert), label: Text(l10n.stockActions)),
             )
           : null,
       body: Column(children: [

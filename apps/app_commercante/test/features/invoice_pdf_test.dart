@@ -46,6 +46,23 @@ void main() {
     expect(data.remaining, 900);
   });
 
+  test('message WhatsApp : le détail des articles accompagne les totaux', () {
+    expect(sample().summaryText(arabic: false), [
+      'Facture FAC-2026-0001',
+      'Date : 01/06/2026',
+      'Cliente : فاطمة',
+      '',
+      '• Melhafa - Rouge',
+      '2 × 1,500 MRU - 100 MRU = 2,900 MRU',
+      '',
+      'Total : 2,900 MRU',
+      'Payé : 2,000 MRU',
+      'Reste dû : 900 MRU',
+      'Boutique Anwar',
+    ].join('\n'));
+    expect(sample().summaryText(arabic: true), contains('• ملحفة - أحمر'));
+  });
+
   test('résumé WhatsApp : numéro, total et reste dû dans la langue demandée', () {
     final fr = sample().summaryText(arabic: false);
     expect(fr, contains('FAC-2026-0001'));

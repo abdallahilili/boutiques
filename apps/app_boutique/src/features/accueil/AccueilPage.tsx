@@ -1,4 +1,3 @@
-import { iconeCategorie } from '@/lib/icones'
 import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
@@ -6,7 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { supabase } from '@/lib/supabase'
 import { contenuLocalise, nomLocalise, titreLocalise, urlImage } from '@/lib/format'
 import { useBoutique } from '@/features/boutique/BoutiqueProvider'
-import { chargerCategories, chargerProduits, type FiltresCatalogue } from '@/features/catalogue/api'
+import { chargerProduits, type FiltresCatalogue } from '@/features/catalogue/api'
+import { BandeCategories } from '@/features/catalogue/BandeCategories'
 import { GrilleProduits } from '@/features/catalogue/ProductCard'
 import { Seo } from '@/features/layout/Seo'
 
@@ -34,7 +34,7 @@ function Banniere() {
   const b = liste[index % liste.length]
   const contenu = <img src={urlImage(b.image_url, 1400, 'shop-assets')} alt={titreLocalise(b, i18n.language)} className="h-full w-full object-cover" />
   return (
-    <div className="relative aspect-[16/7] overflow-hidden rounded-boutique bg-surface">
+    <div className="relative aspect-[16/7] overflow-hidden coin bg-surface">
       {b.lien ? <a href={b.lien} className="block h-full">{contenu}</a> : contenu}
       {liste.length > 1 && (
         <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
@@ -52,32 +52,8 @@ function ProduitsSection({ titre, filtres }: { titre: string; filtres: FiltresCa
   if (!produits.data?.length) return null
   return (
     <section>
-      <div className="mb-3 flex items-center justify-between"><h2 className="text-xl font-bold">{titre}</h2><Link to="/catalogue" className="text-sm text-primaire">{t('commun.voir_tout')}</Link></div>
+      <div className="mb-2 flex items-center justify-between px-1"><h2 className="text-lg">{titre}</h2><Link to="/catalogue" className="text-xs font-semibold text-discret">{t('commun.voir_tout')}</Link></div>
       <GrilleProduits produits={produits.data} />
-    </section>
-  )
-}
-
-function CategoriesSection({ titre }: { titre: string }) {
-  const { boutique } = useBoutique()
-  const { i18n } = useTranslation()
-  const categories = useQuery({ queryKey: ['categories', boutique.boutique_id], queryFn: () => chargerCategories(boutique.boutique_id) })
-  if (!categories.data?.length) return null
-  return (
-    <section>
-      <h2 className="mb-3 text-xl font-bold">{titre}</h2>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        {categories.data.filter((c) => !c.parent_id).map((c) => (
-          <Link key={c.id as string} to={`/catalogue?categorie=${c.id}`} className="group overflow-hidden rounded-boutique border border-bordure bg-surface text-center">
-            <div className="flex aspect-[4/3] items-center justify-center bg-fond">
-              {c.image_url
-                ? <img src={urlImage(c.image_url, 400, 'shop-assets')} alt="" loading="lazy" className="h-full w-full object-cover" />
-                : iconeCategorie(c.icone as string | null) && <span aria-hidden="true" className="text-5xl">{iconeCategorie(c.icone as string | null)}</span>}
-            </div>
-            <p className="p-2 text-sm font-medium">{nomLocalise(c, i18n.language)}</p>
-          </Link>
-        ))}
-      </div>
     </section>
   )
 }
@@ -88,7 +64,7 @@ function Contact() {
   const horaires = Object.entries((boutique.horaires ?? {}) as Record<string, string>)
   return (
     <section className="carte space-y-1 text-sm">
-      <h2 className="text-xl font-bold">{t('accueil.contact')}</h2>
+      <h2 className="text-lg">{t('accueil.contact')}</h2>
       {boutique.adresse && <p>{boutique.adresse}{boutique.ville ? `, ${boutique.ville}` : ''}</p>}
       {boutique.telephone && <p dir="ltr">{boutique.telephone}</p>}
       {horaires.map(([jour, h]) => <p key={jour} className="text-discret">{jour} : {h}</p>)}
@@ -108,16 +84,16 @@ export function AccueilPage() {
   const titre = (s: Section, cle: string) => titreLocalise(s, i18n.language) || t(`accueil.${cle}`)
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-4">
       <Seo />
       {liste.map((s) => {
         switch (s.type) {
           case 'banniere': return <Banniere key={s.id} />
-          case 'categories_vedettes': return <CategoriesSection key={s.id} titre={titre(s, 'categories_vedettes')} />
+          case 'categories_vedettes': return <BandeCategories key={s.id} titre={titre(s, 'categories_vedettes')} />
           case 'nouveautes': return <ProduitsSection key={s.id} titre={titre(s, 'nouveautes')} filtres={{ tri: 'recent' }} />
           case 'promotions': return <ProduitsSection key={s.id} titre={titre(s, 'promotions')} filtres={{ tri: 'defaut', promoSeulement: true }} />
           case 'produits_populaires': return <ProduitsSection key={s.id} titre={titre(s, 'produits_populaires')} filtres={{ tri: 'defaut' }} />
-          case 'a_propos': return <section key={s.id} className="carte"><h2 className="mb-2 text-xl font-bold">{titre(s, 'a_propos')}</h2><p className="whitespace-pre-line text-sm text-discret">{contenuLocalise(s, i18n.language)}</p></section>
+          case 'a_propos': return <section key={s.id} className="carte"><h2 className="mb-2 text-lg">{titre(s, 'a_propos')}</h2><p className="whitespace-pre-line text-sm text-discret">{contenuLocalise(s, i18n.language)}</p></section>
           case 'contact': return <Contact key={s.id} />
         }
       })}

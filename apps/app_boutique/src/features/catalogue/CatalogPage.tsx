@@ -1,22 +1,17 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { Reglages } from '@/components/Icones'
 import { supabase } from '@/lib/supabase'
 import { nomLocalise } from '@/lib/format'
 import { useBoutique } from '@/features/boutique/BoutiqueProvider'
 import { Seo } from '@/features/layout/Seo'
-import { chargerCategories, chargerProduits, suggestions, TAILLE_PAGE, type FiltresCatalogue, type Tri } from './api'
+import { chargerCategories, chargerProduits, TAILLE_PAGE, type FiltresCatalogue, type Tri } from './api'
+import { BandeCategories } from './BandeCategories'
 import { GrilleProduits } from './ProductCard'
 
-function useDebounce<T>(valeur: T, delai = 250): T {
-  const [v, setV] = useState(valeur)
-  useEffect(() => {
-    const id = setTimeout(() => setV(valeur), delai)
-    return () => clearTimeout(id)
-  }, [valeur, delai])
-  return v
-}
+const TRIS: Tri[] = ['defaut', 'recent', 'prix_asc', 'prix_desc']
 
 function lireFiltres(p: URLSearchParams): FiltresCatalogue {
   const nombre = (cle: string) => (p.get(cle) ? Number(p.get(cle)) : undefined)
@@ -32,8 +27,7 @@ export function CatalogPage() {
   const { boutique } = useBoutique()
   const [params, setParams] = useSearchParams()
   const filtres = lireFiltres(params)
-  const [saisie, setSaisie] = useState(filtres.recherche ?? '')
-  const saisieDiffere = useDebounce(saisie)
+  const [panneau, setPanneau] = useState(false)
 
   const maj = (cle: string, valeur: string | null) => {
     const suivants = new URLSearchParams(params)
@@ -41,15 +35,6 @@ export function CatalogPage() {
     else suivants.delete(cle)
     setParams(suivants, { replace: true })
   }
-  useEffect(() => {
-    if ((params.get('q') ?? '') !== saisieDiffere) {
-      const suivants = new URLSearchParams(params)
-      if (saisieDiffere) suivants.set('q', saisieDiffere)
-      else suivants.delete('q')
-      setParams(suivants, { replace: true })
-    }
-  }, [saisieDiffere, params, setParams])
-
   const categories = useQuery({ queryKey: ['categories', boutique.boutique_id], queryFn: () => chargerCategories(boutique.boutique_id) })
   const couleurs = useQuery({
     queryKey: ['couleurs', boutique.boutique_id],
@@ -59,12 +44,6 @@ export function CatalogPage() {
     queryKey: ['modeles', boutique.boutique_id],
     queryFn: async () => (await supabase.from('modeles_publics').select('*').eq('boutique_id', boutique.boutique_id)).data ?? [],
   })
-  const propositions = useQuery({
-    queryKey: ['suggestions', boutique.boutique_id, saisieDiffere],
-    queryFn: () => suggestions(boutique.boutique_id, saisieDiffere),
-    enabled: saisieDiffere.trim().length >= 2 && saisieDiffere !== filtres.recherche,
-  })
-
   const produits = useInfiniteQuery({
     queryKey: ['produits', boutique.boutique_id, params.toString()],
     initialPageParam: 0,
@@ -77,28 +56,20 @@ export function CatalogPage() {
   return (
     <>
       <Seo titre={t('catalogue.titre')} />
-      <div className="mb-4 flex flex-wrap items-center gap-2">
-        <h1 className="me-auto text-2xl font-bold">{t('catalogue.titre')}</h1>
-        <div className="relative w-full sm:w-72">
-          <input className="input" type="search" placeholder={t('commun.rechercher')} value={saisie} onChange={(e) => setSaisie(e.target.value)} />
-          {(propositions.data?.length ?? 0) > 0 && (
-            <ul className="absolute z-20 mt-1 w-full overflow-hidden rounded-boutique border border-bordure bg-fond shadow-lg">
-              {propositions.data?.map((p) => (
-                <li key={p.id as string}><Link className="block px-3 py-2 text-sm hover:bg-surface" to={`/produit/${p.slug}`}>{nomLocalise(p, i18n.language)}</Link></li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <select className="input w-auto" value={filtres.tri} onChange={(e) => maj('tri', e.target.value === 'defaut' ? null : e.target.value)} aria-label={t('catalogue.tri')}>
-          <option value="defaut">{t('catalogue.tri_defaut')}</option>
-          <option value="prix_asc">{t('catalogue.tri_prix_asc')}</option>
-          <option value="prix_desc">{t('catalogue.tri_prix_desc')}</option>
-          <option value="recent">{t('catalogue.tri_recent')}</option>
-        </select>
+      <BandeCategories active={filtres.categorieId} titre={t('catalogue.categorie')} />
+      <h1 className={filtres.recherche ? 'mt-2 text-sm font-semibold' : 'sr-only'}>{filtres.recherche ? t('catalogue.resultats', { q: filtres.recherche }) : t('catalogue.titre')}</h1>
+      <div className="sans-barre my-2 flex gap-2 overflow-x-auto" role="group" aria-label={t('catalogue.tri')}>
+        <button type="button" className={`puce flex items-center gap-1.5 md:hidden ${panneau ? 'puce-active' : ''}`} aria-expanded={panneau} onClick={() => setPanneau(!panneau)}>
+          <Reglages className="h-3.5 w-3.5" />{t('catalogue.filtres')}{nbFiltres > 0 && ` (${nbFiltres})`}
+        </button>
+        {TRIS.map((tri) => (
+          <button key={tri} type="button" className={`puce ${filtres.tri === tri ? 'puce-active' : ''}`} aria-pressed={filtres.tri === tri}
+            onClick={() => maj('tri', tri === 'defaut' ? null : tri)}>{t(`catalogue.tri_${tri}`)}</button>
+        ))}
       </div>
 
-      <div className="grid gap-4 md:grid-cols-[14rem_1fr]">
-        <aside className="carte space-y-3 text-sm md:self-start" aria-label={t('catalogue.filtres')}>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-[14rem_minmax(0,1fr)]">
+        <aside className={`carte space-y-3 text-sm md:block md:self-start ${panneau ? 'block' : 'hidden'}`} aria-label={t('catalogue.filtres')}>
           <div>
             <p className="etiquette">{t('catalogue.categorie')}</p>
             <select className="input" value={filtres.categorieId ?? ''} onChange={(e) => maj('categorie', e.target.value || null)}>
@@ -133,7 +104,7 @@ export function CatalogPage() {
             <label><span className="etiquette">{t('catalogue.prix_max')}</span><input className="input" type="number" min="0" value={params.get('max') ?? ''} onChange={(e) => maj('max', e.target.value)} /></label>
           </div>
           <label className="flex items-center gap-2"><input type="checkbox" checked={!!filtres.disponiblesSeulement} onChange={(e) => maj('dispo', e.target.checked ? '1' : null)} />{t('catalogue.disponibles')}</label>
-          {nbFiltres > 0 && <button className="btn w-full" onClick={() => { setSaisie(''); setParams({}, { replace: true }) }}>{t('catalogue.effacer')}</button>}
+          {nbFiltres > 0 && <button className="btn w-full" onClick={() => setParams({}, { replace: true })}>{t('catalogue.effacer')}</button>}
         </aside>
 
         <section>

@@ -449,6 +449,8 @@
   "periodWeek": "7 jours",
   "periodMonth": "Ce mois",
   "periodCustom": "Personnalisé",
+  "showAmount": "Afficher le montant",
+  "hideAmount": "Masquer le montant",
   "grossMargin": "Marge brute",
   "expensesTotal": "Dépenses",
   "netResult": "Résultat",

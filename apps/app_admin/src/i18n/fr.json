@@ -98,6 +98,7 @@
   },
   "commercantes": {
     "titre": "Commerçantes",
+    "url_boutique": "Boutique en ligne",
     "nouvelle": "Nouvelle commerçante",
     "creee": "Commerçante créée",
     "code_initial": "Code initial (affiché une seule fois)",

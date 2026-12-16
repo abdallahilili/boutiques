@@ -10,7 +10,8 @@
     "fermer": "إغلاق",
     "imprimer": "طباعة / PDF"
   },
-  "nav": { "accueil": "الرئيسية", "catalogue": "المنتجات", "panier": "السلة", "suivi": "تتبع الطلب", "compte": "حسابي" },
+  "favoris": { "titre": "مفضلتي", "vide": "لا توجد منتجات في المفضلة بعد.", "ajouter": "أضف إلى المفضلة", "retirer": "إزالة من المفضلة" },
+  "nav": { "favoris": "المفضلة", "menu": "القائمة", "recherche": "بحث", "boutique": "المتجر", "accueil": "الرئيسية", "catalogue": "المنتجات", "panier": "السلة", "suivi": "تتبع الطلب", "compte": "حسابي" },
   "boutique": {
     "indisponible_titre": "المتجر غير متاح مؤقتاً",
     "indisponible_texte": "هذا المتجر قيد الصيانة. عد قريباً.",
@@ -25,7 +26,7 @@
     "a_propos": "من نحن",
     "contact": "اتصل بنا"
   },
-  "catalogue": {
+  "catalogue": { "resultats": "نتائج «{{q}}»",
     "titre": "المنتجات",
     "filtres": "تصفية",
     "categorie": "الصنف",
@@ -43,7 +44,7 @@
     "effacer": "مسح التصفية",
     "toutes": "الكل"
   },
-  "produit": {
+  "produit": { "coup_de_coeur": "اختيارنا", "nouveau": "جديد", "plus_que": "بقي {{n}} فقط!", "choisir": "اختر المواصفات", "acheter": "اشترِ الآن", "quantite": "الكمية", "disponibilite": "التوفر", "details": "التفاصيل", "livraison_retours": "التوصيل والإرجاع", "categorie": "الصنف", "precedente": "الصورة السابقة", "suivante": "الصورة التالية", "frais_commande": "تظهر رسوم التوصيل عند الطلب.",
     "ajouter": "أضف إلى السلة",
     "ajoute": "تمت الإضافة إلى السلة",
     "whatsapp": "اطلب عبر واتساب",
@@ -53,7 +54,7 @@
     "epuise": "نفد",
     "en_stock": "متوفر",
     "stock_restant": "{{n}} متوفر",
-    "similaires": "منتجات مشابهة",
+    "similaires": "قد يعجبك أيضاً",
     "indisponible_combinaison": "هذه التركيبة غير متوفرة",
     "promo": "تخفيض",
     "introuvable": "المنتج غير موجود",

@@ -10,7 +10,8 @@
     "fermer": "Fermer",
     "imprimer": "Imprimer / PDF"
   },
-  "nav": { "accueil": "Accueil", "catalogue": "Catalogue", "panier": "Panier", "suivi": "Suivi de commande", "compte": "Mon compte" },
+  "favoris": { "titre": "Mes favoris", "vide": "Vous n'avez pas encore de favori.", "ajouter": "Ajouter aux favoris", "retirer": "Retirer des favoris" },
+  "nav": { "favoris": "Favoris", "menu": "Menu", "recherche": "Recherche", "boutique": "Boutique", "accueil": "Accueil", "catalogue": "Catalogue", "panier": "Panier", "suivi": "Suivi de commande", "compte": "Mon compte" },
   "boutique": {
     "indisponible_titre": "Boutique temporairement indisponible",
     "indisponible_texte": "Cette boutique est en maintenance. Revenez bientôt.",
@@ -25,7 +26,7 @@
     "a_propos": "À propos",
     "contact": "Contact"
   },
-  "catalogue": {
+  "catalogue": { "resultats": "Résultats pour « {{q}} »",
     "titre": "Catalogue",
     "filtres": "Filtres",
     "categorie": "Catégorie",
@@ -43,7 +44,7 @@
     "effacer": "Effacer les filtres",
     "toutes": "Toutes"
   },
-  "produit": {
+  "produit": { "coup_de_coeur": "Coup de cœur", "nouveau": "Nouveauté", "plus_que": "Plus que {{n}} !", "choisir": "Choisissez vos options", "acheter": "Acheter maintenant", "quantite": "Quantité", "disponibilite": "Disponibilité", "details": "Détails", "livraison_retours": "Livraison et retours", "categorie": "Catégorie", "precedente": "Photo précédente", "suivante": "Photo suivante", "frais_commande": "Les frais de livraison sont indiqués à la commande.",
     "ajouter": "Ajouter au panier",
     "ajoute": "Ajouté au panier",
     "whatsapp": "Commander via WhatsApp",
@@ -53,7 +54,7 @@
     "epuise": "Épuisé",
     "en_stock": "En stock",
     "stock_restant": "{{n}} en stock",
-    "similaires": "Produits similaires",
+    "similaires": "Vous aimerez aussi",
     "indisponible_combinaison": "Cette combinaison n'est pas disponible",
     "promo": "Promo",
     "introuvable": "Produit introuvable",

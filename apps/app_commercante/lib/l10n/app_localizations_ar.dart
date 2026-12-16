@@ -1391,6 +1391,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get periodCustom => 'فترة مخصصة';
 
   @override
+  String get showAmount => 'إظهار المبلغ';
+
+  @override
+  String get hideAmount => 'إخفاء المبلغ';
+
+  @override
   String get grossMargin => 'الهامش الإجمالي';
 
   @override

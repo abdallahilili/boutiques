@@ -39,13 +39,19 @@ void main() {
       tester.view.devicePixelRatio = 3;
       addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(app(const AppearancePage(), locale));
+      Get.locale = locale;
+      await tester.pumpWidget(GetMaterialApp(
+        locale: locale,
+        supportedLocales: LocaleController.supported,
+        localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+        home: const AppearancePage(),
+      ));
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
 
       await tester.tap(find.byIcon(Icons.dark_mode_outlined));
       await tester.pumpAndSettle();
-      expect(theme.mode.value, ThemeMode.dark);
+      expect(theme.mode.value, ThemeMode.system, reason: 'rien ne change avant d\'enregistrer');
 
       // Une pastille de la palette change la couleur de l'application.
       final blue = ThemeController.presets[6];
@@ -54,6 +60,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(swatch);
       await tester.pumpAndSettle();
+      expect(theme.seed.value, ThemeController.defaultSeed);
+
+      await tester.tap(find.byType(FilledButton));
+      await tester.pump();
+      await tester.pumpAndSettle(const Duration(seconds: 4)); // laisse disparaître le message « enregistré »
+      expect(theme.mode.value, ThemeMode.dark);
       expect(theme.seed.value, blue);
       expect(tester.takeException(), isNull);
     });

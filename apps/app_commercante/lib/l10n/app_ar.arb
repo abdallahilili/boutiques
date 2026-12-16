@@ -577,6 +577,8 @@
   "periodWeek": "7 أيام",
   "periodMonth": "هذا الشهر",
   "periodCustom": "فترة مخصصة",
+  "showAmount": "إظهار المبلغ",
+  "hideAmount": "إخفاء المبلغ",
   "grossMargin": "الهامش الإجمالي",
   "expensesTotal": "المصاريف",
   "netResult": "النتيجة",

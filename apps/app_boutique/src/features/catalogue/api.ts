@@ -81,6 +81,13 @@ export async function chargerCategories(boutiqueId: string): Promise<CategoriePu
   return data as CategoriePublique[]
 }
 
+/** Variantes de plusieurs produits en une requête (pastilles de couleur et ajout rapide des cartes). */
+export async function chargerVariantes(produitIds: string[]): Promise<VariantePublique[]> {
+  const { data, error } = await supabase.from('variantes_publiques').select('*').in('produit_id', produitIds)
+  if (error) throw new Error(error.message)
+  return data as VariantePublique[]
+}
+
 export async function chargerProduit(boutiqueId: string, slug: string) {
   const { data: produit, error } = await supabase.from('produits_publics').select('*').eq('boutique_id', boutiqueId).eq('slug', slug).maybeSingle()
   if (error) throw new Error(error.message)
