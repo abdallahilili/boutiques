@@ -1474,6 +1474,8 @@ export type Database = {
           modifie_le: string
           supprime_le: string | null
           commande_id: string | null
+          livraison_payee_par: string
+          frais_payes_par: string
         }
         Insert: {
           id?: string
@@ -1492,6 +1494,8 @@ export type Database = {
           modifie_le?: string
           supprime_le?: string | null
           commande_id?: string | null
+          livraison_payee_par?: string
+          frais_payes_par?: string
         }
         Update: {
           id?: string
@@ -1510,6 +1514,8 @@ export type Database = {
           modifie_le?: string
           supprime_le?: string | null
           commande_id?: string | null
+          livraison_payee_par?: string
+          frais_payes_par?: string
         }
         Relationships: []
         }

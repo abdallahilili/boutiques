@@ -50,7 +50,7 @@ void main() {
     expect(sample().summaryText(arabic: false), [
       'Facture FAC-2026-0001',
       'Date : 01/06/2026',
-      'Cliente : فاطمة',
+      'Client(e) : فاطمة',
       '',
       '• Melhafa - Rouge',
       '2 × 1,500 MRU - 100 MRU = 2,900 MRU',
@@ -61,6 +61,13 @@ void main() {
       'Boutique Anwar',
     ].join('\n'));
     expect(sample().summaryText(arabic: true), contains('• ملحفة - أحمر'));
+  });
+
+  test('les documents ne supposent pas le genre du client', () {
+    final ar = sample().summaryText(arabic: true);
+    expect(ar, contains('الزبون : فاطمة'));
+    expect(ar, isNot(contains('الزبونة')));
+    expect(sample().summaryText(arabic: false), isNot(contains('Cliente')));
   });
 
   test('résumé WhatsApp : numéro, total et reste dû dans la langue demandée', () {

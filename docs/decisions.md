@@ -128,3 +128,13 @@ Devis, BL, avoirs, conversion, transferts, gestion du site depuis le mobile, rap
 - La livraison et les frais de la commande sont portés par sa première ligne (comptés une seule fois).
 - Le reçu (type `recu`) est facultatif : imprimer (A4 ou Bluetooth), partager en PDF ou envoyer par WhatsApp. Il montre produits, quantités et prix de vente ; jamais prix d'achat, livraison, frais ni bénéfice.
 - Le lien WhatsApp ajoute l'indicatif 222 à un numéro local de 8 chiffres.
+
+## Qui paie la livraison et les frais (boutiques « vente sur commande »)
+
+- Deux choix indépendants par commande : `livraison_payee_par` et `frais_payes_par` (`client` par défaut dans l'application, `boutique` pour une ancienne donnée ou une ancienne version de l'application, ce qui conserve les bénéfices passés).
+- Payé par le client : le montant figure sur le reçu et s'ajoute à son total, mais ne compte pas dans le résultat. Payé par la boutique : il figure sur le reçu comme offert et se déduit du bénéfice.
+- Le bilan sépare « à notre charge » (livraison, frais) de « payés par les clients » (hors résultat).
+
+## Vocabulaire neutre pour les clients
+
+- Les textes destinés aux clients ou parlant d'eux ne supposent pas leur genre : « الزبون » en arabe, « client(e) » ou un nom neutre (« clientèle », « fiche client ») en français. La commerçante reste au féminin.

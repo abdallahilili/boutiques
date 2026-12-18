@@ -261,10 +261,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get serverError_stock_insuffisant => 'المخزون غير كافٍ لهذه العملية';
 
   @override
-  String get serverError_client_requis => 'اختر زبونة لبيع بالآجل';
+  String get serverError_client_requis => 'اختر زبوناً لبيع بالآجل';
 
   @override
-  String get serverError_plafond_credit_depasse => 'تجاوز سقف الائتمان للزبونة';
+  String get serverError_plafond_credit_depasse => 'تجاوز سقف الائتمان للزبون';
 
   @override
   String get serverError_prix_non_autorise => 'ليست لديك صلاحية تعديل الأسعار';
@@ -707,7 +707,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get movement_sortie_manuelle => 'إخراج يدوي';
 
   @override
-  String get movement_retour_client => 'إرجاع زبونة';
+  String get movement_retour_client => 'إرجاع زبون';
 
   @override
   String get movement_retour_fournisseur => 'إرجاع للمورد';
@@ -772,7 +772,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get discountPercent => 'نسبة %';
 
   @override
-  String get walkInCustomer => 'زبونة عابرة';
+  String get walkInCustomer => 'زبون عابر';
 
   @override
   String get suspendSale => 'تعليق البيع';
@@ -790,7 +790,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get remainingDue => 'المتبقي';
 
   @override
-  String get changeDue => 'الباقي للزبونة';
+  String get changeDue => 'الباقي للزبون';
 
   @override
   String get receivedAmount => 'المبلغ المستلم';
@@ -802,7 +802,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get creditSale => 'بيع بالآجل';
 
   @override
-  String get customerRequiredForDebt => 'اختر زبونة لتسجيل المبلغ المتبقي كدين';
+  String get customerRequiredForDebt =>
+      'اختر زبوناً لتسجيل المبلغ المتبقي كدين';
 
   @override
   String get confirmSale => 'تأكيد البيع';
@@ -856,16 +857,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unpaidOnly => 'غير مدفوعة';
 
   @override
-  String get searchCustomers => 'ابحث عن زبونة…';
+  String get searchCustomers => 'ابحث عن زبون…';
 
   @override
   String get noCustomers => 'لا توجد زبائن';
 
   @override
-  String get newCustomer => 'زبونة جديدة';
+  String get newCustomer => 'زبون جديد';
 
   @override
-  String get editCustomer => 'تعديل الزبونة';
+  String get editCustomer => 'تعديل الزبون';
 
   @override
   String get creditLimit => 'سقف الدين';
@@ -1176,10 +1177,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get actionSend => 'تعليم كمرسل';
 
   @override
-  String get actionAccept => 'قبلته الزبونة';
+  String get actionAccept => 'قبله الزبون';
 
   @override
-  String get actionRefuse => 'رفضته الزبونة';
+  String get actionRefuse => 'رفضه الزبون';
 
   @override
   String get actionValidate => 'تأكيد (إخراج من المخزون)';
@@ -1214,7 +1215,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get creditNoteHint =>
-      'حدّد الكميات المراد ردّها. يُخصم المبلغ أولاً من المتبقي ثم يُسترجع أو يُسجَّل رصيداً للزبونة.';
+      'حدّد الكميات المراد ردّها. يُخصم المبلغ أولاً من المتبقي ثم يُسترجع أو يُسجَّل رصيداً للزبون.';
 
   @override
   String get refundMode => 'طريقة الاسترجاع';
@@ -1279,7 +1280,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get serverError_clients_differents =>
-      'يجب أن تخص الوثائق المجمّعة الزبونة نفسها';
+      'يجب أن تخص الوثائق المجمّعة الزبون نفسه';
 
   @override
   String get serverError_motif_requis => 'السبب إلزامي';
@@ -1302,7 +1303,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get dueDate => 'تاريخ الاستحقاق';
 
   @override
-  String get chooseCustomer => 'اختر زبونة (اختياري)';
+  String get chooseCustomer => 'اختر زبوناً (اختياري)';
 
   @override
   String get menuTransfers => 'تحويلات المخزون';
@@ -1466,7 +1467,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get colValue => 'القيمة';
 
   @override
-  String get customersOwing => 'الزبونات المدينات';
+  String get customersOwing => 'الزبائن المدينون';
 
   @override
   String get suppliersOwed => 'الموردون المستحقون';
@@ -1550,7 +1551,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get siteCatalog => 'الكتالوج على الإنترنت';
 
   @override
-  String get sitePublished => 'الموقع منشور (ظاهر للزبونات)';
+  String get sitePublished => 'الموقع منشور (ظاهر للزبائن)';
 
   @override
   String get siteUrl => 'عنوان الموقع';
@@ -1924,10 +1925,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get osTotalQuantity => 'إجمالي الكمية';
 
   @override
-  String get osTotalDelivery => 'إجمالي التوصيل';
+  String get osTotalDelivery => 'التوصيل علينا';
 
   @override
-  String get osTotalCosts => 'إجمالي التكاليف';
+  String get osTotalCosts => 'التكاليف علينا';
 
   @override
   String get osSalesProfit => 'الربح من المبيعات';
@@ -2016,4 +2017,20 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get osOrderTotals => 'مجموع الطلب';
+
+  @override
+  String get osFeesPaidBy => 'يدفعه';
+
+  @override
+  String get osPaidByClient => 'الزبون';
+
+  @override
+  String get osPaidByUs => 'نحن';
+
+  @override
+  String get osFeesHint =>
+      'الزبون: يُضاف إلى الوصل ولا يدخل في النتيجة. نحن: يظهر في الوصل كمجاني ويُخصم من الربح.';
+
+  @override
+  String get osClientFees => 'توصيل وتكاليف دفعها الزبائن';
 }

@@ -12,8 +12,8 @@ class _Labels {
 
   final String title, number, date, customer, item, qty, price, discount, total, subtotal, paid, remaining, payments, validUntil;
 
-  static const ar = _Labels('فاتورة', 'رقم', 'التاريخ', 'الزبونة', 'المنتج', 'الكمية', 'السعر', 'تخفيض', 'المجموع', 'المجموع الفرعي', 'المدفوع', 'المتبقي', 'الدفعات', 'صالح حتى');
-  static const fr = _Labels('Facture', 'N°', 'Date', 'Cliente', 'Article', 'Qté', 'Prix', 'Remise', 'Total', 'Sous-total', 'Payé', 'Reste dû', 'Paiements', "Valable jusqu'au");
+  static const ar = _Labels('فاتورة', 'رقم', 'التاريخ', 'الزبون', 'المنتج', 'الكمية', 'السعر', 'تخفيض', 'المجموع', 'المجموع الفرعي', 'المدفوع', 'المتبقي', 'الدفعات', 'صالح حتى');
+  static const fr = _Labels('Facture', 'N°', 'Date', 'Client(e)', 'Article', 'Qté', 'Prix', 'Remise', 'Total', 'Sous-total', 'Payé', 'Reste dû', 'Paiements', "Valable jusqu'au");
 }
 
 /// Titre du document selon son type (devis, bon de livraison, avoir, ticket, facture).

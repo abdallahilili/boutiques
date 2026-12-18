@@ -169,7 +169,7 @@ class InvoiceData {
       'recu' => arabic ? 'وصل' : 'Reçu',
       _ => arabic ? 'فاتورة' : 'Facture',
     };
-    final labels = arabic ? (date: 'التاريخ', customer: 'الزبونة', subtotal: 'المجموع الفرعي', discount: 'تخفيض', total: 'المجموع', paid: 'المدفوع', due: 'المتبقي') : (date: 'Date', customer: 'Cliente', subtotal: 'Sous-total', discount: 'Remise', total: 'Total', paid: 'Payé', due: 'Reste dû');
+    final labels = arabic ? (date: 'التاريخ', customer: 'الزبون', subtotal: 'المجموع الفرعي', discount: 'تخفيض', total: 'المجموع', paid: 'المدفوع', due: 'المتبقي') : (date: 'Date', customer: 'Client(e)', subtotal: 'Sous-total', discount: 'Remise', total: 'Total', paid: 'Payé', due: 'Reste dû');
     final owes = remaining > 0 && (type == 'facture' || type == 'ticket');
     final day = date.toLocal();
     String two(int n) => n.toString().padLeft(2, '0');

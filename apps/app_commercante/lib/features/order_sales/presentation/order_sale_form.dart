@@ -42,6 +42,10 @@ class _OrderSaleFormPageState extends State<OrderSaleFormPage> {
   List<LocalCustomer> _customers = const [];
   String? _clientId;
   String? _costTypeId;
+  // Par défaut, le client paie la livraison et les frais : ils figurent sur son reçu et ne comptent pas dans le résultat.
+  // Chacun a son payeur : le client peut payer la livraison pendant que nous payons les frais, ou l'inverse.
+  bool _deliveryByClient = true;
+  bool _costByClient = true;
   DateTime _date = DateTime.now();
   bool _saving = false;
   bool _initialized = false;
@@ -75,6 +79,8 @@ class _OrderSaleFormPageState extends State<OrderSaleFormPage> {
     _delivery.text = amount(group.delivery);
     _cost.text = amount(group.cost);
     _costTypeId = group.costTypeId;
+    _deliveryByClient = group.deliveryPaidByClient;
+    _costByClient = group.costPaidByClient;
     _date = first.date;
     _lines
       ..clear()
@@ -165,6 +171,8 @@ class _OrderSaleFormPageState extends State<OrderSaleFormPage> {
           id: line.id ?? const Uuid().v4(),
           shopId: _shop.shopId,
           orderId: orderId,
+          deliveryPaidByClient: _deliveryByClient,
+          costPaidByClient: _costByClient,
           date: _date,
           quantity: _value(line.quantity),
           buyPrice: _value(line.buy),
@@ -218,6 +226,8 @@ class _OrderSaleFormPageState extends State<OrderSaleFormPage> {
       _lines.removeRange(1, _lines.length);
       _lines.first.clear();
       _costTypeId = null;
+      _deliveryByClient = true;
+      _costByClient = true;
       _saving = false;
     });
     _lines.first.articleFocus.requestFocus();
@@ -254,6 +264,26 @@ class _OrderSaleFormPageState extends State<OrderSaleFormPage> {
         decoration: InputDecoration(labelText: label, isDense: true),
         validator: validator ?? _required,
       );
+
+  /// Un montant (livraison ou frais) et son payeur : le client, ou nous.
+  Widget _feeField(TextEditingController controller, String label, {required String name, required bool byClient, required ValueChanged<bool> onChanged, required AppLocalizations l10n, required ThemeData theme}) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        _number(controller, label, key: Key('os-$name'), validator: _optional),
+        const SizedBox(height: 8),
+        Text(l10n.osFeesPaidBy, style: theme.textTheme.labelMedium),
+        const SizedBox(height: 4),
+        SegmentedButton<bool>(
+          key: Key('os-paid-by-$name'),
+          showSelectedIcon: false,
+          style: const ButtonStyle(visualDensity: VisualDensity.compact, padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 4))),
+          segments: [
+            ButtonSegment(value: true, label: Text(l10n.osPaidByClient)),
+            ButtonSegment(value: false, label: Text(l10n.osPaidByUs)),
+          ],
+          selected: {byClient},
+          onSelectionChanged: (value) => onChanged(value.first),
+        ),
+      ]);
 
   /// Une ligne de la commande : produit, quantité, prix d'achat et de vente. Les totaux suivent la quantité.
   Widget _lineEditor(int i, _Line line, AppLocalizations l10n, ThemeData theme) {
@@ -319,7 +349,7 @@ class _OrderSaleFormPageState extends State<OrderSaleFormPage> {
     String money(num v) => formatMoney(v, currency: _shop.currency, decimals: _shop.decimals);
     final totalBuy = _lines.fold(0.0, (sum, l) => sum + l.totalBuy);
     final totalSell = _lines.fold(0.0, (sum, l) => sum + l.totalSell);
-    final profit = totalSell - totalBuy - _value(_delivery) - _value(_cost);
+    final profit = totalSell - totalBuy - ((_deliveryByClient ? 0 : _value(_delivery)) + (_costByClient ? 0 : _value(_cost)));
     const gap = SizedBox(height: 12);
 
     return Scaffold(
@@ -369,10 +399,11 @@ class _OrderSaleFormPageState extends State<OrderSaleFormPage> {
           ),
           gap,
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(child: _number(_delivery, l10n.osDelivery, key: const Key('os-delivery'), validator: _optional)),
+            Expanded(child: _feeField(_delivery, l10n.osDelivery, name: 'delivery', byClient: _deliveryByClient, onChanged: (v) => setState(() => _deliveryByClient = v), l10n: l10n, theme: theme)),
             const SizedBox(width: 12),
-            Expanded(child: _number(_cost, l10n.osCosts, key: const Key('os-cost'), validator: _optional)),
+            Expanded(child: _feeField(_cost, l10n.osCosts, name: 'cost', byClient: _costByClient, onChanged: (v) => setState(() => _costByClient = v), l10n: l10n, theme: theme)),
           ]),
+          Padding(padding: const EdgeInsets.only(top: 6), child: Text(l10n.osFeesHint, key: const Key('os-paid-by-hint'), style: theme.textTheme.bodySmall)),
           Obx(() {
             if (_controller.costTypes.isEmpty) return const SizedBox.shrink();
             return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [

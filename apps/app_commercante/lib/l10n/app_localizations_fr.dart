@@ -267,11 +267,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get serverError_client_requis =>
-      'Choisissez une cliente pour une vente à crédit';
+      'Choisissez un(e) client(e) pour une vente à crédit';
 
   @override
   String get serverError_plafond_credit_depasse =>
-      'Plafond de crédit de la cliente dépassé';
+      'Plafond de crédit dépassé pour ce(tte) client(e)';
 
   @override
   String get serverError_prix_non_autorise =>
@@ -346,7 +346,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get menuDocuments => 'Factures';
 
   @override
-  String get menuCustomers => 'Clientes';
+  String get menuCustomers => 'Clientèle';
 
   @override
   String get menuReferentials => 'Référentiels (couleurs, catégories…)';
@@ -718,7 +718,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get movement_sortie_manuelle => 'Sortie manuelle';
 
   @override
-  String get movement_retour_client => 'Retour cliente';
+  String get movement_retour_client => 'Retour client(e)';
 
   @override
   String get movement_retour_fournisseur => 'Retour fournisseur';
@@ -783,7 +783,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get discountPercent => 'Pourcentage';
 
   @override
-  String get walkInCustomer => 'Cliente de passage';
+  String get walkInCustomer => 'Client(e) de passage';
 
   @override
   String get suspendSale => 'Mettre en attente';
@@ -814,7 +814,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get customerRequiredForDebt =>
-      'Choisissez une cliente pour enregistrer le reste en dette';
+      'Choisissez un(e) client(e) pour enregistrer le reste en dette';
 
   @override
   String get confirmSale => 'Valider la vente';
@@ -868,16 +868,16 @@ class AppLocalizationsFr extends AppLocalizations {
   String get unpaidOnly => 'Impayées';
 
   @override
-  String get searchCustomers => 'Rechercher une cliente…';
+  String get searchCustomers => 'Rechercher un(e) client(e)…';
 
   @override
-  String get noCustomers => 'Aucune cliente';
+  String get noCustomers => 'Aucun(e) client(e)';
 
   @override
-  String get newCustomer => 'Nouvelle cliente';
+  String get newCustomer => 'Nouveau(elle) client(e)';
 
   @override
-  String get editCustomer => 'Modifier la cliente';
+  String get editCustomer => 'Modifier la fiche client';
 
   @override
   String get creditLimit => 'Plafond de crédit';
@@ -1190,10 +1190,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get actionSend => 'Marquer comme envoyé';
 
   @override
-  String get actionAccept => 'Accepté par la cliente';
+  String get actionAccept => 'Accepté par le/la client(e)';
 
   @override
-  String get actionRefuse => 'Refusé par la cliente';
+  String get actionRefuse => 'Refusé par le/la client(e)';
 
   @override
   String get actionValidate => 'Valider (sortie de stock)';
@@ -1228,7 +1228,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get creditNoteHint =>
-      'Indiquez les quantités à rembourser. Le montant est d\'abord imputé sur le reste dû, puis remboursé ou crédité à la cliente.';
+      'Indiquez les quantités à rembourser. Le montant est d\'abord imputé sur le reste dû, puis remboursé ou crédité sur son compte.';
 
   @override
   String get refundMode => 'Mode de remboursement';
@@ -1298,7 +1298,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get serverError_clients_differents =>
-      'Les documents regroupés doivent concerner la même cliente';
+      'Les documents regroupés doivent concerner le/la même client(e)';
 
   @override
   String get serverError_motif_requis => 'Le motif est obligatoire';
@@ -1323,7 +1323,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get dueDate => 'Échéance';
 
   @override
-  String get chooseCustomer => 'Choisir une cliente (facultatif)';
+  String get chooseCustomer => 'Choisir un(e) client(e) (facultatif)';
 
   @override
   String get menuTransfers => 'Transferts de stock';
@@ -1488,7 +1488,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get colValue => 'Valeur';
 
   @override
-  String get customersOwing => 'Clientes débitrices';
+  String get customersOwing => 'Impayés clients';
 
   @override
   String get suppliersOwed => 'Fournisseurs à payer';
@@ -1572,7 +1572,7 @@ class AppLocalizationsFr extends AppLocalizations {
   String get siteCatalog => 'Catalogue en ligne';
 
   @override
-  String get sitePublished => 'Site publié (visible par les clientes)';
+  String get sitePublished => 'Site publié (visible par la clientèle)';
 
   @override
   String get siteUrl => 'Adresse du site';
@@ -1907,13 +1907,13 @@ class AppLocalizationsFr extends AppLocalizations {
   String get osEditOperation => 'Modifier la vente';
 
   @override
-  String get osSearch => 'Cliente, téléphone, produit';
+  String get osSearch => 'Client(e), téléphone, produit';
 
   @override
-  String get osClientName => 'Nom de la cliente';
+  String get osClientName => 'Nom du/de la client(e)';
 
   @override
-  String get osClientPhone => 'Téléphone de la cliente';
+  String get osClientPhone => 'Téléphone du/de la client(e)';
 
   @override
   String get osArticle => 'Produit';
@@ -1949,10 +1949,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get osTotalQuantity => 'Quantité totale';
 
   @override
-  String get osTotalDelivery => 'Total livraison';
+  String get osTotalDelivery => 'Livraison à notre charge';
 
   @override
-  String get osTotalCosts => 'Total frais';
+  String get osTotalCosts => 'Frais à notre charge';
 
   @override
   String get osSalesProfit => 'Bénéfice des ventes';
@@ -2041,4 +2041,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get osOrderTotals => 'Total de la commande';
+
+  @override
+  String get osFeesPaidBy => 'Payé par';
+
+  @override
+  String get osPaidByClient => 'Client(e)';
+
+  @override
+  String get osPaidByUs => 'Nous';
+
+  @override
+  String get osFeesHint =>
+      'Client(e) : ajouté au reçu, hors résultat. Nous : affiché comme offert sur le reçu, déduit du bénéfice.';
+
+  @override
+  String get osClientFees => 'Livraison et frais payés par la clientèle';
 }

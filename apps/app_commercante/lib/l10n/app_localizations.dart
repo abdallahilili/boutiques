@@ -581,13 +581,13 @@ abstract class AppLocalizations {
   /// No description provided for @serverError_client_requis.
   ///
   /// In ar, this message translates to:
-  /// **'اختر زبونة لبيع بالآجل'**
+  /// **'اختر زبوناً لبيع بالآجل'**
   String get serverError_client_requis;
 
   /// No description provided for @serverError_plafond_credit_depasse.
   ///
   /// In ar, this message translates to:
-  /// **'تجاوز سقف الائتمان للزبونة'**
+  /// **'تجاوز سقف الائتمان للزبون'**
   String get serverError_plafond_credit_depasse;
 
   /// No description provided for @serverError_prix_non_autorise.
@@ -1433,7 +1433,7 @@ abstract class AppLocalizations {
   /// No description provided for @movement_retour_client.
   ///
   /// In ar, this message translates to:
-  /// **'إرجاع زبونة'**
+  /// **'إرجاع زبون'**
   String get movement_retour_client;
 
   /// No description provided for @movement_retour_fournisseur.
@@ -1559,7 +1559,7 @@ abstract class AppLocalizations {
   /// No description provided for @walkInCustomer.
   ///
   /// In ar, this message translates to:
-  /// **'زبونة عابرة'**
+  /// **'زبون عابر'**
   String get walkInCustomer;
 
   /// No description provided for @suspendSale.
@@ -1595,7 +1595,7 @@ abstract class AppLocalizations {
   /// No description provided for @changeDue.
   ///
   /// In ar, this message translates to:
-  /// **'الباقي للزبونة'**
+  /// **'الباقي للزبون'**
   String get changeDue;
 
   /// No description provided for @receivedAmount.
@@ -1619,7 +1619,7 @@ abstract class AppLocalizations {
   /// No description provided for @customerRequiredForDebt.
   ///
   /// In ar, this message translates to:
-  /// **'اختر زبونة لتسجيل المبلغ المتبقي كدين'**
+  /// **'اختر زبوناً لتسجيل المبلغ المتبقي كدين'**
   String get customerRequiredForDebt;
 
   /// No description provided for @confirmSale.
@@ -1727,7 +1727,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchCustomers.
   ///
   /// In ar, this message translates to:
-  /// **'ابحث عن زبونة…'**
+  /// **'ابحث عن زبون…'**
   String get searchCustomers;
 
   /// No description provided for @noCustomers.
@@ -1739,13 +1739,13 @@ abstract class AppLocalizations {
   /// No description provided for @newCustomer.
   ///
   /// In ar, this message translates to:
-  /// **'زبونة جديدة'**
+  /// **'زبون جديد'**
   String get newCustomer;
 
   /// No description provided for @editCustomer.
   ///
   /// In ar, this message translates to:
-  /// **'تعديل الزبونة'**
+  /// **'تعديل الزبون'**
   String get editCustomer;
 
   /// No description provided for @creditLimit.
@@ -2345,13 +2345,13 @@ abstract class AppLocalizations {
   /// No description provided for @actionAccept.
   ///
   /// In ar, this message translates to:
-  /// **'قبلته الزبونة'**
+  /// **'قبله الزبون'**
   String get actionAccept;
 
   /// No description provided for @actionRefuse.
   ///
   /// In ar, this message translates to:
-  /// **'رفضته الزبونة'**
+  /// **'رفضه الزبون'**
   String get actionRefuse;
 
   /// No description provided for @actionValidate.
@@ -2417,7 +2417,7 @@ abstract class AppLocalizations {
   /// No description provided for @creditNoteHint.
   ///
   /// In ar, this message translates to:
-  /// **'حدّد الكميات المراد ردّها. يُخصم المبلغ أولاً من المتبقي ثم يُسترجع أو يُسجَّل رصيداً للزبونة.'**
+  /// **'حدّد الكميات المراد ردّها. يُخصم المبلغ أولاً من المتبقي ثم يُسترجع أو يُسجَّل رصيداً للزبون.'**
   String get creditNoteHint;
 
   /// No description provided for @refundMode.
@@ -2537,7 +2537,7 @@ abstract class AppLocalizations {
   /// No description provided for @serverError_clients_differents.
   ///
   /// In ar, this message translates to:
-  /// **'يجب أن تخص الوثائق المجمّعة الزبونة نفسها'**
+  /// **'يجب أن تخص الوثائق المجمّعة الزبون نفسه'**
   String get serverError_clients_differents;
 
   /// No description provided for @serverError_motif_requis.
@@ -2579,7 +2579,7 @@ abstract class AppLocalizations {
   /// No description provided for @chooseCustomer.
   ///
   /// In ar, this message translates to:
-  /// **'اختر زبونة (اختياري)'**
+  /// **'اختر زبوناً (اختياري)'**
   String get chooseCustomer;
 
   /// No description provided for @menuTransfers.
@@ -2903,7 +2903,7 @@ abstract class AppLocalizations {
   /// No description provided for @customersOwing.
   ///
   /// In ar, this message translates to:
-  /// **'الزبونات المدينات'**
+  /// **'الزبائن المدينون'**
   String get customersOwing;
 
   /// No description provided for @suppliersOwed.
@@ -3065,7 +3065,7 @@ abstract class AppLocalizations {
   /// No description provided for @sitePublished.
   ///
   /// In ar, this message translates to:
-  /// **'الموقع منشور (ظاهر للزبونات)'**
+  /// **'الموقع منشور (ظاهر للزبائن)'**
   String get sitePublished;
 
   /// No description provided for @siteUrl.
@@ -3803,13 +3803,13 @@ abstract class AppLocalizations {
   /// No description provided for @osTotalDelivery.
   ///
   /// In ar, this message translates to:
-  /// **'إجمالي التوصيل'**
+  /// **'التوصيل علينا'**
   String get osTotalDelivery;
 
   /// No description provided for @osTotalCosts.
   ///
   /// In ar, this message translates to:
-  /// **'إجمالي التكاليف'**
+  /// **'التكاليف علينا'**
   String get osTotalCosts;
 
   /// No description provided for @osSalesProfit.
@@ -3979,6 +3979,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مجموع الطلب'**
   String get osOrderTotals;
+
+  /// No description provided for @osFeesPaidBy.
+  ///
+  /// In ar, this message translates to:
+  /// **'يدفعه'**
+  String get osFeesPaidBy;
+
+  /// No description provided for @osPaidByClient.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزبون'**
+  String get osPaidByClient;
+
+  /// No description provided for @osPaidByUs.
+  ///
+  /// In ar, this message translates to:
+  /// **'نحن'**
+  String get osPaidByUs;
+
+  /// No description provided for @osFeesHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الزبون: يُضاف إلى الوصل ولا يدخل في النتيجة. نحن: يظهر في الوصل كمجاني ويُخصم من الربح.'**
+  String get osFeesHint;
+
+  /// No description provided for @osClientFees.
+  ///
+  /// In ar, this message translates to:
+  /// **'توصيل وتكاليف دفعها الزبائن'**
+  String get osClientFees;
 }
 
 class _AppLocalizationsDelegate

@@ -10,6 +10,8 @@ class OrderSale {
     required this.buyPrice,
     required this.sellPrice,
     this.orderId,
+    this.deliveryPaidByClient = false,
+    this.costPaidByClient = false,
     this.delivery = 0,
     this.cost = 0,
     this.costTypeId,
@@ -32,6 +34,12 @@ class OrderSale {
 
   /// Commande à laquelle appartient la ligne (plusieurs types de produit) ; null pour une vente isolée.
   final String? orderId;
+
+  /// Qui paie la livraison, et qui paie les autres frais (deux choix indépendants). Payé par le client : figure sur
+  /// le reçu mais ne compte pas dans le résultat. Les ventes d'avant ce choix, et celles d'une ancienne version
+  /// de l'application, sont à la charge de la boutique.
+  final bool deliveryPaidByClient;
+  final bool costPaidByClient;
   final double delivery;
   final double cost;
   final String? costTypeId;
@@ -52,7 +60,12 @@ class OrderSale {
 
   double get totalBuy => quantity * buyPrice;
   double get totalSell => quantity * sellPrice;
-  double get profit => totalSell - totalBuy - delivery - cost;
+  /// Ce qui pèse sur la boutique, et ce que le client paie lui-même (hors résultat).
+  double get ownDelivery => deliveryPaidByClient ? 0 : delivery;
+  double get ownCost => costPaidByClient ? 0 : cost;
+  double get ownFees => ownDelivery + ownCost;
+  double get clientFees => delivery + cost - ownFees;
+  double get profit => totalSell - totalBuy - ownFees;
 
   bool get hasClient => clientNameAr != null || clientNameFr != null || clientPhone != null;
   String clientName({required bool arabic}) => hasClient ? localName(clientNameAr, clientNameFr, arabic: arabic) : '';
@@ -66,6 +79,8 @@ class OrderSale {
         buyPrice: asDouble(json['prix_achat']),
         sellPrice: asDouble(json['prix_vente']),
         orderId: json['commande_id'] as String?,
+        deliveryPaidByClient: json['livraison_payee_par'] == 'client',
+        costPaidByClient: json['frais_payes_par'] == 'client',
         delivery: asDouble(json['livraison']),
         cost: asDouble(json['cout']),
         costTypeId: json['type_cout_id'] as String?,
@@ -91,6 +106,8 @@ class OrderSale {
       buyPrice: asDouble(payload['prix_achat']),
       sellPrice: asDouble(payload['prix_vente']),
       orderId: payload['commande_id'] as String?,
+      deliveryPaidByClient: payload['livraison_payee_par'] == 'client',
+      costPaidByClient: payload['frais_payes_par'] == 'client',
       delivery: asDouble(payload['livraison']),
       cost: asDouble(payload['cout']),
       costTypeId: payload['type_cout_id'] as String?,
@@ -111,7 +128,7 @@ String sqlDate(DateTime value) => '${value.year.toString().padLeft(4, '0')}-${va
 
 String? _blankToNull(String? value) => (value == null || value.trim().isEmpty) ? null : value.trim();
 
-/// Charge utile de `enregistrer_operation_vente`. La cliente et le produit sont envoyés avec leur nom :
+/// Charge utile de `enregistrer_operation_vente`. Le client et le produit sont envoyés avec leur nom :
 /// le serveur les retrouve (téléphone, nom) ou les crée.
 Map<String, dynamic> orderSalePayload({
   required String id,
@@ -123,6 +140,8 @@ Map<String, dynamic> orderSalePayload({
   required String articleName,
   String? articleId,
   String? orderId,
+  bool deliveryPaidByClient = false,
+  bool costPaidByClient = false,
   double delivery = 0,
   double cost = 0,
   String? costTypeId,
@@ -140,6 +159,8 @@ Map<String, dynamic> orderSalePayload({
     'prix_achat': buyPrice,
     'prix_vente': sellPrice,
     'commande_id': ?orderId,
+    'livraison_payee_par': deliveryPaidByClient ? 'client' : 'boutique',
+    'frais_payes_par': costPaidByClient ? 'client' : 'boutique',
     'livraison': delivery,
     'cout': cost,
     'type_cout_id': ?costTypeId,
@@ -169,12 +190,26 @@ class OrderGroup {
   double get totalSell => lines.fold(0.0, (sum, s) => sum + s.totalSell);
   double get delivery => lines.fold(0.0, (sum, s) => sum + s.delivery);
   double get cost => lines.fold(0.0, (sum, s) => sum + s.cost);
+  bool get deliveryPaidByClient => first.deliveryPaidByClient;
+  bool get costPaidByClient => first.costPaidByClient;
   double get profit => lines.fold(0.0, (sum, s) => sum + s.profit);
   String? get costTypeId => lines.map((s) => s.costTypeId).nonNulls.firstOrNull;
 
-  /// Reçu à remettre à la cliente : produits, quantités et prix de vente, rien d'autre.
-  /// Les prix d'achat, la livraison, les frais et le bénéfice restent internes.
-  InvoiceData receipt({required Map<String, dynamic> shop, required String currency, int? decimals}) => InvoiceData(
+  /// Reçu à remettre au client : produits, quantités et prix de vente, livraison et frais.
+  /// Les prix d'achat et le bénéfice restent internes.
+  ///
+  /// La livraison et les frais y figurent toujours, chacun selon son payeur. Payé par le client, le montant s'ajoute
+  /// à son total ; payé par la boutique, il est affiché comme offert (remise égale au montant) et ne change pas le total.
+  InvoiceData receipt({required Map<String, dynamic> shop, required String currency, int? decimals}) {
+    InvoiceLine fee(double amount, bool byClient, String ar, String fr) => byClient
+        ? InvoiceLine(labelAr: ar, labelFr: fr, quantity: 1, unitPrice: amount, discount: 0, total: amount)
+        : InvoiceLine(labelAr: '$ar (مجاني)', labelFr: '$fr (offert)', quantity: 1, unitPrice: amount, discount: amount, total: 0);
+    final feeLines = [
+      if (delivery > 0) fee(delivery, deliveryPaidByClient, 'التوصيل', 'Livraison'),
+      if (cost > 0) fee(cost, costPaidByClient, 'التكاليف', 'Frais'),
+    ];
+    final total = totalSell + feeLines.fold(0.0, (sum, l) => sum + l.total);
+    return InvoiceData(
         type: 'recu',
         number: null,
         date: date,
@@ -191,12 +226,14 @@ class OrderGroup {
         lines: [
           for (final s in lines)
             InvoiceLine(labelAr: s.articleName(arabic: true), labelFr: s.articleName(arabic: false), quantity: s.quantity, unitPrice: s.sellPrice, discount: 0, total: s.totalSell),
+          ...feeLines,
         ],
         payments: const [],
-        subtotal: totalSell,
+        subtotal: total,
         discount: 0,
-        total: totalSell,
+        total: total,
       );
+  }
 }
 
 /// Regroupe les lignes par commande en gardant l'ordre de la première ligne de chaque commande.
@@ -237,6 +274,7 @@ class OrderSummary {
     required this.totalSell,
     required this.delivery,
     required this.costs,
+    required this.clientFees,
     required this.salesProfit,
     required this.expensesByCategory,
     required this.totalExpenses,
@@ -247,6 +285,9 @@ class OrderSummary {
   final double totalSell;
   final double delivery;
   final double costs;
+
+  /// Livraison et frais payés par les clients : hors résultat (`delivery` et `costs` : à la charge de la boutique).
+  final double clientFees;
   final double salesProfit;
 
   /// Clé nulle : dépenses sans catégorie.
@@ -256,13 +297,14 @@ class OrderSummary {
   double get netProfit => salesProfit - totalExpenses;
 
   factory OrderSummary.of(Iterable<OrderSale> sales, Iterable<OrderExpense> expenses) {
-    var quantity = 0.0, totalBuy = 0.0, totalSell = 0.0, delivery = 0.0, costs = 0.0, profit = 0.0;
+    var quantity = 0.0, totalBuy = 0.0, totalSell = 0.0, delivery = 0.0, costs = 0.0, clientFees = 0.0, profit = 0.0;
     for (final s in sales) {
       quantity += s.quantity;
       totalBuy += s.totalBuy;
       totalSell += s.totalSell;
-      delivery += s.delivery;
-      costs += s.cost;
+      clientFees += s.clientFees;
+      delivery += s.ownDelivery;
+      costs += s.ownCost;
       profit += s.profit;
     }
     final byCategory = <String?, double>{};
@@ -271,7 +313,7 @@ class OrderSummary {
       byCategory[e.categoryId] = (byCategory[e.categoryId] ?? 0) + e.amount;
       totalExpenses += e.amount;
     }
-    return OrderSummary(quantity: quantity, totalBuy: totalBuy, totalSell: totalSell, delivery: delivery, costs: costs, salesProfit: profit, expensesByCategory: byCategory, totalExpenses: totalExpenses);
+    return OrderSummary(quantity: quantity, totalBuy: totalBuy, totalSell: totalSell, delivery: delivery, costs: costs, clientFees: clientFees, salesProfit: profit, expensesByCategory: byCategory, totalExpenses: totalExpenses);
   }
 }
 

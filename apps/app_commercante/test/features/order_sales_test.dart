@@ -150,23 +150,73 @@ void main() {
       expect(OrderGroup([order[1], order[0], order[2]]).first.id, 'l1');
     });
 
-    test('le reçu montre les prix de vente et rien d\'interne', () {
+    test('reçu, livraison payée par la boutique : affichée comme offerte, total inchangé', () {
       final receipt = groupSales(order).single.receipt(shop: {'nom_ar': 'سمك', 'telephone': '22000000'}, currency: 'MRU');
       expect(receipt.type, 'recu');
       expect(receipt.total, 30000);
-      expect(receipt.lines.map((l) => l.unitPrice), [3000, 2500, 2500]);
+      expect(receipt.lines.map((l) => l.total), unorderedEquals([15000, 10000, 5000, 0]));
+      expect(receipt.lines.last.labelFr, 'Livraison (offert)');
+      expect(receipt.lines.last.discount, 1500);
       expect(receipt.customerName, 'أم خالد');
       expect(receipt.customerPhone, '22 45 10 03');
       final text = receipt.summaryText(arabic: true);
       expect(text, contains('وصل'));
+      expect(text, contains('مجاني'));
       expect(text, isNot(contains('المتبقي')), reason: 'un reçu n\'affiche pas de reste dû');
-      expect(text, isNot(contains('2000')), reason: 'pas de prix d\'achat');
-      expect(text, isNot(contains('1500')), reason: 'pas de livraison');
+      expect(text, isNot(contains('2,000')), reason: 'pas de prix d\'achat');
+    });
+
+    test('reçu, livraison et frais payés par la cliente : ajoutés à son total, hors résultat', () {
+      final paid = [for (final s in order) OrderSale(id: s.id, orderId: 'cmd', date: s.date, quantity: s.quantity, buyPrice: s.buyPrice, sellPrice: s.sellPrice, deliveryPaidByClient: true, costPaidByClient: true, delivery: s.delivery, cost: s.id == 'l1' ? 300 : 0, clientNameAr: 'أم خالد', articleNameAr: s.articleNameAr)];
+      final group = groupSales(paid).single;
+      final receipt = group.receipt(shop: const {}, currency: 'MRU');
+      expect(receipt.total, 31800, reason: '30 000 + livraison 1 500 + frais 300');
+      expect(receipt.lines.map((l) => l.labelFr), containsAll([for (final s in paid) s.articleNameAr, 'Livraison', 'Frais']));
+      expect(receipt.lines.map((l) => l.labelFr).toList().sublist(3), ['Livraison', 'Frais'], reason: 'livraison et frais après les produits');
+      expect(group.totalSell, 30000, reason: 'le chiffre d\'affaires ne contient pas ce que la cliente paie pour la livraison');
+      expect(group.profit, 8600, reason: '30 000 − 21 400, sans livraison ni frais');
+      expect(OrderSummary.of(paid, const []).clientFees, 1800);
+      expect(OrderSummary.of(paid, const []).delivery, 0);
+      expect(OrderSummary.of(paid, const []).salesProfit, 8600);
+    });
+
+    test('livraison payée par le client mais frais par nous (et le contraire) : chacun suit son payeur', () {
+      OrderSale line({required bool deliveryByClient, required bool costByClient}) => OrderSale(
+          id: 'l', orderId: 'c', date: DateTime(2026, 12, 18), quantity: 2, buyPrice: 1000, sellPrice: 2000, delivery: 400, cost: 100,
+          deliveryPaidByClient: deliveryByClient, costPaidByClient: costByClient, articleNameAr: 'زول');
+      final clientDelivery = OrderGroup([line(deliveryByClient: true, costByClient: false)]);
+      expect(clientDelivery.profit, 1900, reason: '4 000 − 2 000 − frais 100 ; la livraison payée par le client ne compte pas');
+      final receipt = clientDelivery.receipt(shop: const {}, currency: 'MRU');
+      expect(receipt.total, 4400, reason: '4 000 + livraison 400 ; les frais payés par nous sont offerts');
+      expect(receipt.lines.map((l) => (l.labelFr, l.total)).toList().sublist(1), [('Livraison', 400.0), ('Frais (offert)', 0.0)]);
+      final summary = OrderSummary.of([line(deliveryByClient: true, costByClient: false)], const []);
+      expect([summary.delivery, summary.costs, summary.clientFees], [0, 100, 400]);
+
+      final ownDelivery = OrderGroup([line(deliveryByClient: false, costByClient: true)]);
+      expect(ownDelivery.profit, 1600, reason: '4 000 − 2 000 − livraison 400 ; les frais payés par le client ne comptent pas');
+      expect(ownDelivery.receipt(shop: const {}, currency: 'MRU').total, 4100, reason: '4 000 + frais 100 ; la livraison est offerte');
+      expect(ownDelivery.receipt(shop: const {}, currency: 'MRU').lines.map((l) => l.labelFr), containsAll(['Livraison (offert)', 'Frais']));
+    });
+
+    test('à la charge de la boutique : déduits du bénéfice (comme dans la feuille Excel)', () {
+      expect(groupSales(order).single.profit, 7100);
+      final summary = OrderSummary.of(order, const []);
+      expect(summary.delivery, 1500);
+      expect(summary.clientFees, 0);
     });
 
     test('la charge utile porte l\'identifiant de la commande', () {
       final p = orderSalePayload(id: 'x', shopId: 's', orderId: 'cmd', date: DateTime(2026, 12, 18), quantity: 1, buyPrice: 1, sellPrice: 2, articleName: 'زول');
       expect(p['commande_id'], 'cmd');
+      expect([p['livraison_payee_par'], p['frais_payes_par']], ['boutique', 'boutique']);
+      final mixed = orderSalePayload(id: 'x', shopId: 's', deliveryPaidByClient: true, date: DateTime(2026, 12, 18), quantity: 1, buyPrice: 1, sellPrice: 2, articleName: 'زول');
+      expect([mixed['livraison_payee_par'], mixed['frais_payes_par']], ['client', 'boutique'], reason: 'un payeur par montant');
+      final read = OrderSale.fromPayload(mixed);
+      expect([read.deliveryPaidByClient, read.costPaidByClient], [true, false]);
+      final fromServer = OrderSale.fromJson({'id': 'a', 'livraison_payee_par': 'boutique', 'frais_payes_par': 'client', 'date_operation': '2026-12-18', 'quantite': 1, 'prix_achat': 1, 'prix_vente': 2});
+      expect([fromServer.deliveryPaidByClient, fromServer.costPaidByClient], [false, true]);
+      final legacy = OrderSale.fromJson({'id': 'a', 'date_operation': '2026-12-18', 'quantite': 1, 'prix_achat': 1, 'prix_vente': 2});
+      expect([legacy.deliveryPaidByClient, legacy.costPaidByClient], [false, false], reason: 'ancienne donnée : à la charge de la boutique');
       expect(OrderSale.fromPayload(p).orderKey, 'cmd');
       expect(OrderSale.fromJson({'id': 'a', 'commande_id': 'cmd', 'date_operation': '2026-12-18', 'quantite': 1, 'prix_achat': 1, 'prix_vente': 2}).orderId, 'cmd');
     });
@@ -327,15 +377,31 @@ void main() {
       await tester.enterText(find.byKey(const Key('os-sell')), '4000');
       await tester.enterText(find.byKey(const Key('os-delivery')), '1500');
       await tester.pump();
+      // Par défaut la cliente paie la livraison : elle ne réduit pas le bénéfice.
+      expect(find.descendant(of: find.byKey(const Key('os-profit')), matching: find.text('2,000 MRU')), findsOneWidget);
+      expect(find.byKey(const Key('os-paid-by-hint')), findsOneWidget);
+      // Payée par nous, elle se déduit.
+      await tester.ensureVisible(find.byKey(const Key('os-paid-by-delivery')));
+      await tester.tap(find.descendant(of: find.byKey(const Key('os-paid-by-delivery')), matching: find.text('نحن')));
+      await tester.pump();
       expect(find.descendant(of: find.byKey(const Key('os-profit')), matching: find.text('500 MRU')), findsOneWidget);
+      // Les frais ont leur propre payeur : payés par le client, ils ne changent rien ; payés par nous, ils se déduisent.
+      await tester.enterText(find.byKey(const Key('os-cost')), '300');
+      await tester.pump();
+      expect(find.descendant(of: find.byKey(const Key('os-profit')), matching: find.text('500 MRU')), findsOneWidget);
+      await tester.tap(find.descendant(of: find.byKey(const Key('os-paid-by-cost')), matching: find.text('نحن')));
+      await tester.pump();
+      expect(find.descendant(of: find.byKey(const Key('os-profit')), matching: find.text('200 MRU')), findsOneWidget);
 
       await tester.tap(find.text('حفظ'));
       await tester.pumpAndSettle();
       final sent = controller.saved.single;
+      expect(sent['livraison_payee_par'], 'boutique');
       expect(sent['client'], {'nom': 'يعلي', 'telephone': '36 30 52 89'});
       expect(sent['article'], {'nom': 'فيلة'});
       expect(sent['livraison'], 1500);
-      expect(sent['cout'], 0);
+      expect(sent['cout'], 300);
+      expect(sent['frais_payes_par'], 'boutique', reason: 'les frais ont été mis à notre charge');
     });
 
     testWidgets('saisie : une commande de plusieurs types part en une ligne par type, avec la livraison une seule fois', (tester) async {
@@ -363,14 +429,14 @@ void main() {
       await tester.enterText(find.byKey(const Key('os-delivery')), '1500');
       await tester.pump();
 
-      // Totaux de la commande : (5×3000 + 4×2500) − (5×2000 + 4×2000) − 1500 = 5500
-      expect(find.descendant(of: find.byKey(const Key('os-profit')), matching: find.text('5,500 MRU')), findsOneWidget);
+      // Totaux de la commande, livraison payée par la cliente (défaut) : (5×3000 + 4×2500) − (5×2000 + 4×2000) = 7000
+      expect(find.descendant(of: find.byKey(const Key('os-profit')), matching: find.text('7,000 MRU')), findsOneWidget);
       expect(find.descendant(of: find.byKey(const Key('os-line-total-sell-1')), matching: find.text('10,000 MRU')), findsOneWidget);
 
       // Changer la quantité d'une ligne recalcule les totaux.
       await tester.enterText(find.byKey(const Key('os-quantity-1')), '6');
       await tester.pump();
-      expect(find.descendant(of: find.byKey(const Key('os-profit')), matching: find.text('6,500 MRU')), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const Key('os-profit')), matching: find.text('8,000 MRU')), findsOneWidget);
 
       await tester.tap(find.text('حفظ'));
       await tester.pumpAndSettle();
@@ -380,6 +446,7 @@ void main() {
       expect(second['commande_id'], first['commande_id']);
       expect(first['id'], isNot(second['id']));
       expect(first['livraison'], 1500);
+      expect([first['livraison_payee_par'], first['frais_payes_par'], second['livraison_payee_par']], ['client', 'client', 'client']);
       expect(second['livraison'], 0, reason: 'la livraison de la commande n\'est comptée qu\'une fois');
       expect([first['article'], second['article']], [{'nom': 'سق صغير'}, {'id': 'a1', 'nom': 'كبارو'}]);
       expect(second['client'], first['client']);
@@ -387,7 +454,8 @@ void main() {
       await tester.tap(find.text('وصل'));
       await tester.pumpAndSettle();
       expect(find.byKey(const Key('os-receipt-total')), findsOneWidget);
-      expect(tester.widget<Text>(find.byKey(const Key('os-receipt-total'))).data, '30,000 MRU');
+      // 6 × 2 500 + 5 × 3 000 = 30 000, plus la livraison de 1 500 payée par la cliente.
+      expect(tester.widget<Text>(find.byKey(const Key('os-receipt-total'))).data, '31,500 MRU');
     });
 
     testWidgets('saisie : une ligne ajoutée puis laissée vide est ignorée, une ligne se retire', (tester) async {
@@ -452,7 +520,8 @@ void main() {
 
       await tester.tap(find.byKey(const Key('os-card-receipt')));
       await tester.pumpAndSettle();
-      expect(find.textContaining('×'), findsNWidgets(3));
+      expect(find.textContaining('×'), findsNWidgets(4), reason: 'trois produits et la livraison');
+      expect(find.textContaining('مجاني'), findsOneWidget, reason: 'livraison payée par la boutique : offerte');
       expect(tester.widget<Text>(find.byKey(const Key('os-receipt-total'))).data, '30,000 MRU');
       expect(find.text('2,000 MRU'), findsNothing, reason: 'jamais de prix d\'achat sur le reçu');
       expect(find.byIcon(Icons.chat), findsOneWidget, reason: 'envoi par WhatsApp');
@@ -534,6 +603,28 @@ void main() {
         expect(tester.takeException(), isNull);
       });
     }
+
+    testWidgets('bilan : la livraison payée par les clientes est à part et ne réduit pas le bénéfice', (tester) async {
+      controller.sales.assignAll([
+        OrderSale(id: 'a', date: DateTime(2026, 12, 18), quantity: 1, buyPrice: 2000, sellPrice: 4000, delivery: 1500, deliveryPaidByClient: true, articleNameAr: 'فيلة'),
+        OrderSale(id: 'b', date: DateTime(2026, 12, 18), quantity: 1, buyPrice: 1000, sellPrice: 3000, delivery: 500, articleNameAr: 'زول'),
+      ]);
+      await show(tester, Scaffold(body: OrderSummaryPage(controller: controller)));
+      expect(find.descendant(of: find.byKey(const Key('os-sum-client-fees')), matching: find.text('1,500 MRU')), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const Key('os-sum-delivery')), matching: find.text('500 MRU')), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const Key('os-sum-profit')), matching: find.text('3,500 MRU')), findsOneWidget, reason: '(4 000 − 2 000) + (3 000 − 1 000 − 500)');
+    });
+
+    testWidgets('modification : le payeur enregistré est celui qui s\'affiche', (tester) async {
+      await show(tester, OrderSaleFormPage(controller: controller, sale: excelRows[3]));
+      expect(tester.widget<SegmentedButton<bool>>(find.byKey(const Key('os-paid-by-delivery'))).selected, {false}, reason: 'ancienne vente : à la charge de la boutique');
+    });
+
+    testWidgets('modification : une commande dont la cliente paie les frais l\'affiche', (tester) async {
+      await show(tester, OrderSaleFormPage(controller: controller, sale: OrderSale(id: 'z', date: DateTime(2026, 12, 18), quantity: 1, buyPrice: 1, sellPrice: 2, deliveryPaidByClient: true, delivery: 100, cost: 50, articleNameAr: 'زول')));
+      expect(tester.widget<SegmentedButton<bool>>(find.byKey(const Key('os-paid-by-delivery'))).selected, {true});
+      expect(tester.widget<SegmentedButton<bool>>(find.byKey(const Key('os-paid-by-cost'))).selected, {false}, reason: 'un payeur par montant');
+    });
 
     testWidgets('ventes : liste puis tableau aux douze colonnes de la feuille', (tester) async {
       controller.sales.assignAll(excelRows);

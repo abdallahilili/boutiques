@@ -60,6 +60,7 @@ class OrderSummaryPage extends StatelessWidget {
                   line(l10n.osTotalSell, money(summary.totalSell), key: const Key('os-sum-sell')),
                   line(l10n.osTotalDelivery, money(summary.delivery), key: const Key('os-sum-delivery')),
                   line(l10n.osTotalCosts, money(summary.costs), key: const Key('os-sum-costs')),
+                  if (summary.clientFees > 0) line(l10n.osClientFees, money(summary.clientFees), key: const Key('os-sum-client-fees')),
                   const Divider(height: 1),
                   line(l10n.osSalesProfit, money(summary.salesProfit), key: const Key('os-sum-profit'), strong: true),
                 ]),
