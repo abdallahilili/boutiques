@@ -1999,4 +1999,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get osUnit => 'الوحدة (كغ، قطعة…)';
+
+  @override
+  String get osReceipt => 'وصل';
+
+  @override
+  String get osAddArticle => 'إضافة نوع آخر';
+
+  @override
+  String osArticleN(int n) {
+    return 'النوع $n';
+  }
+
+  @override
+  String get osRemoveArticle => 'إزالة هذا النوع';
+
+  @override
+  String get osOrderTotals => 'مجموع الطلب';
 }

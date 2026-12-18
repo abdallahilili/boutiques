@@ -1,4 +1,5 @@
 import '../../../core/util/format.dart';
+import '../../documents/domain/invoice_data.dart';
 
 /// Une ligne de vente « sur commande » : une ligne de la feuille Excel « المبيعات ».
 class OrderSale {
@@ -8,6 +9,7 @@ class OrderSale {
     required this.quantity,
     required this.buyPrice,
     required this.sellPrice,
+    this.orderId,
     this.delivery = 0,
     this.cost = 0,
     this.costTypeId,
@@ -27,6 +29,9 @@ class OrderSale {
   final double quantity;
   final double buyPrice;
   final double sellPrice;
+
+  /// Commande à laquelle appartient la ligne (plusieurs types de produit) ; null pour une vente isolée.
+  final String? orderId;
   final double delivery;
   final double cost;
   final String? costTypeId;
@@ -41,6 +46,9 @@ class OrderSale {
 
   /// Saisie encore dans la file d'envoi de l'appareil.
   final bool pending;
+
+  /// Clé de regroupement : les ventes d'avant les commandes à plusieurs lignes sont leur propre commande.
+  String get orderKey => orderId ?? id;
 
   double get totalBuy => quantity * buyPrice;
   double get totalSell => quantity * sellPrice;
@@ -57,6 +65,7 @@ class OrderSale {
         quantity: asDouble(json['quantite']),
         buyPrice: asDouble(json['prix_achat']),
         sellPrice: asDouble(json['prix_vente']),
+        orderId: json['commande_id'] as String?,
         delivery: asDouble(json['livraison']),
         cost: asDouble(json['cout']),
         costTypeId: json['type_cout_id'] as String?,
@@ -81,6 +90,7 @@ class OrderSale {
       quantity: asDouble(payload['quantite']),
       buyPrice: asDouble(payload['prix_achat']),
       sellPrice: asDouble(payload['prix_vente']),
+      orderId: payload['commande_id'] as String?,
       delivery: asDouble(payload['livraison']),
       cost: asDouble(payload['cout']),
       costTypeId: payload['type_cout_id'] as String?,
@@ -112,6 +122,7 @@ Map<String, dynamic> orderSalePayload({
   required double sellPrice,
   required String articleName,
   String? articleId,
+  String? orderId,
   double delivery = 0,
   double cost = 0,
   String? costTypeId,
@@ -128,12 +139,73 @@ Map<String, dynamic> orderSalePayload({
     'quantite': quantity,
     'prix_achat': buyPrice,
     'prix_vente': sellPrice,
+    'commande_id': ?orderId,
     'livraison': delivery,
     'cout': cost,
     'type_cout_id': ?costTypeId,
     if (name != null || phone != null || clientId != null) 'client': {'id': ?clientId, 'nom': ?name, 'telephone': ?phone},
     'article': {'id': ?articleId, 'nom': articleName.trim()},
   };
+}
+
+/// Les lignes d'une même commande : un client, une date, plusieurs types de produit.
+class OrderGroup {
+  OrderGroup(List<OrderSale> lines) : lines = _feesFirst(lines);
+
+  final List<OrderSale> lines;
+
+  /// La livraison et les frais de la commande sont portés par sa première ligne.
+  static List<OrderSale> _feesFirst(List<OrderSale> lines) {
+    bool carriesFees(OrderSale s) => s.delivery > 0 || s.cost > 0 || s.costTypeId != null;
+    return [...lines.where(carriesFees), ...lines.where((s) => !carriesFees(s))];
+  }
+
+  OrderSale get first => lines.first;
+  String get key => first.orderKey;
+  DateTime get date => first.date;
+  bool get pending => lines.any((s) => s.pending);
+  double get quantity => lines.fold(0.0, (sum, s) => sum + s.quantity);
+  double get totalBuy => lines.fold(0.0, (sum, s) => sum + s.totalBuy);
+  double get totalSell => lines.fold(0.0, (sum, s) => sum + s.totalSell);
+  double get delivery => lines.fold(0.0, (sum, s) => sum + s.delivery);
+  double get cost => lines.fold(0.0, (sum, s) => sum + s.cost);
+  double get profit => lines.fold(0.0, (sum, s) => sum + s.profit);
+  String? get costTypeId => lines.map((s) => s.costTypeId).nonNulls.firstOrNull;
+
+  /// Reçu à remettre à la cliente : produits, quantités et prix de vente, rien d'autre.
+  /// Les prix d'achat, la livraison, les frais et le bénéfice restent internes.
+  InvoiceData receipt({required Map<String, dynamic> shop, required String currency, int? decimals}) => InvoiceData(
+        type: 'recu',
+        number: null,
+        date: date,
+        shopNameAr: shop['nom_ar'] as String?,
+        shopNameFr: shop['nom_fr'] as String?,
+        shopAddress: shop['adresse'] as String?,
+        shopPhone: shop['telephone'] as String?,
+        footerAr: shop['pied_page_ar'] as String?,
+        footerFr: shop['pied_page_fr'] as String?,
+        currency: currency,
+        decimals: decimals,
+        customerName: first.hasClient ? first.clientName(arabic: true) : null,
+        customerPhone: first.clientPhone,
+        lines: [
+          for (final s in lines)
+            InvoiceLine(labelAr: s.articleName(arabic: true), labelFr: s.articleName(arabic: false), quantity: s.quantity, unitPrice: s.sellPrice, discount: 0, total: s.totalSell),
+        ],
+        payments: const [],
+        subtotal: totalSell,
+        discount: 0,
+        total: totalSell,
+      );
+}
+
+/// Regroupe les lignes par commande en gardant l'ordre de la première ligne de chaque commande.
+List<OrderGroup> groupSales(Iterable<OrderSale> sales) {
+  final byKey = <String, List<OrderSale>>{};
+  for (final s in sales) {
+    byKey.putIfAbsent(s.orderKey, () => []).add(s);
+  }
+  return [for (final lines in byKey.values) OrderGroup(lines.reversed.toList())];
 }
 
 /// Dépense (frais indirect) : « التكاليف غير المباشرة » de la feuille « الملخص ».

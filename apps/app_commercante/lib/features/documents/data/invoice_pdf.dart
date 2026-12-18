@@ -22,6 +22,7 @@ String documentTitle(String type, {required bool arabic}) => switch (type) {
       'bon_livraison' => arabic ? 'سند تسليم' : 'Bon de livraison',
       'avoir' => arabic ? 'إشعار دائن' : 'Avoir',
       'ticket' => arabic ? 'تذكرة' : 'Ticket',
+      'recu' => arabic ? 'وصل' : 'Reçu',
       _ => arabic ? 'فاتورة' : 'Facture',
     };
 

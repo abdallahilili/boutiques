@@ -1473,6 +1473,7 @@ export type Database = {
           cree_le: string
           modifie_le: string
           supprime_le: string | null
+          commande_id: string | null
         }
         Insert: {
           id?: string
@@ -1490,6 +1491,7 @@ export type Database = {
           cree_le?: string
           modifie_le?: string
           supprime_le?: string | null
+          commande_id?: string | null
         }
         Update: {
           id?: string
@@ -1507,6 +1509,7 @@ export type Database = {
           cree_le?: string
           modifie_le?: string
           supprime_le?: string | null
+          commande_id?: string | null
         }
         Relationships: []
         }

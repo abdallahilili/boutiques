@@ -3949,6 +3949,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الوحدة (كغ، قطعة…)'**
   String get osUnit;
+
+  /// No description provided for @osReceipt.
+  ///
+  /// In ar, this message translates to:
+  /// **'وصل'**
+  String get osReceipt;
+
+  /// No description provided for @osAddArticle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة نوع آخر'**
+  String get osAddArticle;
+
+  /// No description provided for @osArticleN.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع {n}'**
+  String osArticleN(int n);
+
+  /// No description provided for @osRemoveArticle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إزالة هذا النوع'**
+  String get osRemoveArticle;
+
+  /// No description provided for @osOrderTotals.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموع الطلب'**
+  String get osOrderTotals;
 }
 
 class _AppLocalizationsDelegate

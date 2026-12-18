@@ -2024,4 +2024,21 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get osUnit => 'Unité (kg, pièce…)';
+
+  @override
+  String get osReceipt => 'Reçu';
+
+  @override
+  String get osAddArticle => 'Ajouter un autre produit';
+
+  @override
+  String osArticleN(int n) {
+    return 'Produit $n';
+  }
+
+  @override
+  String get osRemoveArticle => 'Retirer ce produit';
+
+  @override
+  String get osOrderTotals => 'Total de la commande';
 }

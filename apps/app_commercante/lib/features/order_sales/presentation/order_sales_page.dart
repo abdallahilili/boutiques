@@ -8,6 +8,7 @@ import '../../../core/widgets/common.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/order_sale.dart';
 import '../order_sales_controller.dart';
+import 'order_receipt_page.dart';
 import 'order_sale_form.dart';
 
 /// Choix de la période, partagé par l'onglet des ventes et le bilan.
@@ -105,9 +106,10 @@ class _OrderSalesPageState extends State<OrderSalesPage> {
             },
             child: Obx(() {
               if (!_controller.loaded.value) return const Center(child: CircularProgressIndicator());
-              final sales = _controller.visibleSales
-                  .where((s) => _query.isEmpty || '${s.clientNameAr ?? ''} ${s.clientNameFr ?? ''} ${s.clientPhone ?? ''} ${s.articleNameAr ?? ''} ${s.articleNameFr ?? ''}'.toLowerCase().contains(_query))
-                  .toList();
+              bool matches(OrderSale s) => '${s.clientNameAr ?? ''} ${s.clientNameFr ?? ''} ${s.clientPhone ?? ''} ${s.articleNameAr ?? ''} ${s.articleNameFr ?? ''}'.toLowerCase().contains(_query);
+              // Une commande est affichée entière dès qu'une de ses lignes correspond à la recherche.
+              final groups = [for (final g in groupSales(_controller.visibleSales)) if (_query.isEmpty || g.lines.any(matches)) g];
+              final sales = [for (final g in groups) ...g.lines];
               final costTypes = {for (final t in _controller.costTypes) t['id'] as String: localName(t['nom_ar'] as String?, t['nom_fr'] as String?, arabic: arabic)};
               if (sales.isEmpty) {
                 return ListView(children: [const SizedBox(height: 100), EmptyState(message: l10n.osNoOperations, icon: Icons.receipt_long_outlined)]);
@@ -116,8 +118,8 @@ class _OrderSalesPageState extends State<OrderSalesPage> {
               if (_table) return _SalesTable(sales: sales, costTypes: costTypes, onTap: onTap);
               return ListView.builder(
                 padding: const EdgeInsets.fromLTRB(12, 4, 12, 88),
-                itemCount: sales.length,
-                itemBuilder: (_, i) => _SaleCard(sale: sales[i], onTap: onTap),
+                itemCount: groups.length,
+                itemBuilder: (_, i) => _OrderCard(group: groups[i], onTap: onTap),
               );
             }),
           ),
@@ -127,10 +129,11 @@ class _OrderSalesPageState extends State<OrderSalesPage> {
   }
 }
 
-class _SaleCard extends StatelessWidget {
-  const _SaleCard({required this.sale, this.onTap});
+/// Une commande : ses produits (un ou plusieurs), le client, le total de vente et le bénéfice.
+class _OrderCard extends StatelessWidget {
+  const _OrderCard({required this.group, this.onTap});
 
-  final OrderSale sale;
+  final OrderGroup group;
   final void Function(OrderSale)? onTap;
 
   @override
@@ -140,25 +143,36 @@ class _SaleCard extends StatelessWidget {
     final shop = Get.find<ShopController>();
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
     String money(num v) => formatMoney(v, currency: shop.currency, decimals: shop.decimals);
-    final unit = sale.unit == null ? '' : ' ${sale.unit}';
+    final first = group.first;
     return Card(
       margin: const EdgeInsets.only(bottom: 8),
       child: ListTile(
-        onTap: onTap == null ? null : () => onTap!(sale),
-        title: Text('${sale.articleName(arabic: arabic)} · ${formatQuantity(sale.quantity)}$unit', style: const TextStyle(fontWeight: FontWeight.w600)),
+        onTap: onTap == null ? null : () => onTap!(first),
+        title: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final sale in group.lines)
+            Text('${sale.articleName(arabic: arabic)} · ${formatQuantity(sale.quantity)}${sale.unit == null ? '' : ' ${sale.unit}'}', style: const TextStyle(fontWeight: FontWeight.w600)),
+        ]),
         subtitle: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          if (sale.hasClient) Text([sale.clientName(arabic: arabic), if (sale.clientPhone != null && sale.clientPhone != sale.clientName(arabic: arabic)) ltrIsolate(sale.clientPhone!)].join(' · ')),
-          Text(formatDate(sale.date, Localizations.localeOf(context)), style: theme.textTheme.bodySmall),
-          if (sale.pending)
+          if (first.hasClient) Text([first.clientName(arabic: arabic), if (first.clientPhone != null && first.clientPhone != first.clientName(arabic: arabic)) ltrIsolate(first.clientPhone!)].join(' · ')),
+          Text(formatDate(group.date, Localizations.localeOf(context)), style: theme.textTheme.bodySmall),
+          if (group.pending)
             Row(mainAxisSize: MainAxisSize.min, children: [
               const Icon(Icons.cloud_upload_outlined, size: 14, color: Colors.orange),
               const SizedBox(width: 4),
               Flexible(child: Text(l10n.osPending, style: theme.textTheme.bodySmall)),
             ]),
         ]),
-        trailing: Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
-          Text(money(sale.totalSell), textDirection: TextDirection.ltr, style: theme.textTheme.titleSmall),
-          Text('${sale.profit > 0 ? '+' : ''}${money(sale.profit)}', textDirection: TextDirection.ltr, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: sale.profit < 0 ? theme.colorScheme.error : Colors.green.shade700)),
+        trailing: Row(mainAxisSize: MainAxisSize.min, children: [
+          Column(mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end, children: [
+            Text(money(group.totalSell), textDirection: TextDirection.ltr, style: theme.textTheme.titleSmall),
+            Text('${group.profit > 0 ? '+' : ''}${money(group.profit)}', textDirection: TextDirection.ltr, style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: group.profit < 0 ? theme.colorScheme.error : Colors.green.shade700)),
+          ]),
+          IconButton(
+            key: const Key('os-card-receipt'),
+            icon: const Icon(Icons.receipt_long_outlined),
+            tooltip: l10n.osReceipt,
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => OrderReceiptPage(group: group))),
+          ),
         ]),
       ),
     );

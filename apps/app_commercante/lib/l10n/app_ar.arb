@@ -784,5 +784,11 @@
   "osRefArticles": "أنواع المنتجات المباعة",
   "osRefCostTypes": "أنواع التكاليف المباشرة",
   "osRefExpenseCategories": "بنود المصاريف",
-  "osUnit": "الوحدة (كغ، قطعة…)"
+  "osUnit": "الوحدة (كغ، قطعة…)",
+  "osReceipt": "وصل",
+  "osAddArticle": "إضافة نوع آخر",
+  "osArticleN": "النوع {n}",
+  "@osArticleN": {"placeholders": {"n": {"type": "int"}}},
+  "osRemoveArticle": "إزالة هذا النوع",
+  "osOrderTotals": "مجموع الطلب"
 }

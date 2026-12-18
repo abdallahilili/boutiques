@@ -121,3 +121,10 @@ Devis, BL, avoirs, conversion, transferts, gestion du site depuis le mobile, rap
 - Le secret Auth étant calculé à partir du numéro, un changement de numéro pose toujours un code en même temps (saisi, sinon généré). Il est réservé au super admin.
 - Le sous-domaine est écrit à la fois dans `boutiques.slug` et `domaines_boutique.sous_domaine`.
 - Le changement Auth est la dernière étape (l'ancien mot de passe ne peut pas être restauré) ; en cas d'échec, les écritures en base déjà faites sont annulées.
+
+## Commandes à plusieurs lignes et reçu (boutiques « vente sur commande »)
+
+- Une commande = plusieurs `operations_vente` qui partagent `commande_id` (choisi par l'appareil). Chaque ligne reste une opération : bilan, synchronisation hors ligne et droits ne changent pas. Une vente sans `commande_id` est sa propre commande.
+- La livraison et les frais de la commande sont portés par sa première ligne (comptés une seule fois).
+- Le reçu (type `recu`) est facultatif : imprimer (A4 ou Bluetooth), partager en PDF ou envoyer par WhatsApp. Il montre produits, quantités et prix de vente ; jamais prix d'achat, livraison, frais ni bénéfice.
+- Le lien WhatsApp ajoute l'indicatif 222 à un numéro local de 8 chiffres.

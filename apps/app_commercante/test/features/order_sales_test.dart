@@ -4,11 +4,13 @@ import 'package:app_commercante/core/db/app_database.dart';
 import 'package:app_commercante/core/session/shop_controller.dart';
 import 'package:app_commercante/core/sync/sync_service.dart';
 import 'package:app_commercante/core/types/database_types.dart';
+import 'package:app_commercante/core/util/contact.dart';
 import 'package:app_commercante/features/order_sales/domain/order_sale.dart';
 import 'package:app_commercante/features/order_sales/order_sales_controller.dart';
 import 'package:app_commercante/features/order_sales/presentation/order_sale_form.dart';
 import 'package:app_commercante/features/order_sales/presentation/order_sales_page.dart';
 import 'package:app_commercante/features/order_sales/presentation/order_summary_page.dart';
+import 'package:app_commercante/features/printing/thermal_printer_service.dart';
 import 'package:app_commercante/l10n/app_localizations.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:drift/native.dart';
@@ -16,6 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Les quatre lignes de docs/مبيعات السمك.xlsx, feuille « المبيعات ».
@@ -79,8 +82,13 @@ class _ScreenController extends OrderSalesController {
   @override
   Future<List<LocalCustomer>> loadCustomers() async => customers;
 
+  final deleted = <String>[];
+
   @override
   Future<void> save(Map<String, dynamic> payload) async => saved.add(payload);
+
+  @override
+  Future<void> delete(String id) async => deleted.add(id);
 
   @override
   Future<void> load() async {}
@@ -113,6 +121,61 @@ void main() {
       ]);
       expect(summary.expensesByCategory, {'glace': 1000.0, null: 600.0});
       expect(summary.netProfit, 7500);
+    });
+  });
+
+  group('commande à plusieurs lignes', () {
+    // Trois types de poisson pour la même cliente ; la livraison est portée par la première ligne.
+    final order = [
+      OrderSale(id: 'l1', orderId: 'cmd', date: DateTime(2026, 12, 18), quantity: 5, buyPrice: 2000, sellPrice: 3000, delivery: 1500, clientNameAr: 'أم خالد', clientPhone: '22 45 10 03', articleNameAr: 'سق صغير'),
+      OrderSale(id: 'l2', orderId: 'cmd', date: DateTime(2026, 12, 18), quantity: 4, buyPrice: 2000, sellPrice: 2500, clientNameAr: 'أم خالد', clientPhone: '22 45 10 03', articleNameAr: 'كبارو'),
+      OrderSale(id: 'l3', orderId: 'cmd', date: DateTime(2026, 12, 18), quantity: 2, buyPrice: 1700, sellPrice: 2500, clientNameAr: 'أم خالد', clientPhone: '22 45 10 03', articleNameAr: 'زول'),
+    ];
+
+    test('les lignes d\'une commande se regroupent, une vente isolée reste seule', () {
+      final groups = groupSales([...order, excelRows[3]]);
+      expect(groups.map((g) => g.lines.length), [3, 1]);
+      expect(groups.first.totalSell, 30000);
+      expect(groups.first.totalBuy, 21400);
+      expect(groups.first.profit, 7100);
+      expect(groups.first.quantity, 11);
+      expect(groups.last.first.orderKey, '4');
+    });
+
+    test('le bilan reste la somme des lignes, commandes groupées ou non', () {
+      expect(OrderSummary.of(order, const []).salesProfit, groupSales(order).single.profit);
+    });
+
+    test('la livraison reste portée par la première ligne, quel que soit l\'ordre reçu', () {
+      expect(OrderGroup([order[1], order[0], order[2]]).first.id, 'l1');
+    });
+
+    test('le reçu montre les prix de vente et rien d\'interne', () {
+      final receipt = groupSales(order).single.receipt(shop: {'nom_ar': 'سمك', 'telephone': '22000000'}, currency: 'MRU');
+      expect(receipt.type, 'recu');
+      expect(receipt.total, 30000);
+      expect(receipt.lines.map((l) => l.unitPrice), [3000, 2500, 2500]);
+      expect(receipt.customerName, 'أم خالد');
+      expect(receipt.customerPhone, '22 45 10 03');
+      final text = receipt.summaryText(arabic: true);
+      expect(text, contains('وصل'));
+      expect(text, isNot(contains('المتبقي')), reason: 'un reçu n\'affiche pas de reste dû');
+      expect(text, isNot(contains('2000')), reason: 'pas de prix d\'achat');
+      expect(text, isNot(contains('1500')), reason: 'pas de livraison');
+    });
+
+    test('la charge utile porte l\'identifiant de la commande', () {
+      final p = orderSalePayload(id: 'x', shopId: 's', orderId: 'cmd', date: DateTime(2026, 12, 18), quantity: 1, buyPrice: 1, sellPrice: 2, articleName: 'زول');
+      expect(p['commande_id'], 'cmd');
+      expect(OrderSale.fromPayload(p).orderKey, 'cmd');
+      expect(OrderSale.fromJson({'id': 'a', 'commande_id': 'cmd', 'date_operation': '2026-12-18', 'quantite': 1, 'prix_achat': 1, 'prix_vente': 2}).orderId, 'cmd');
+    });
+
+    test('lien WhatsApp : indicatif ajouté à un numéro local, numéro complet respecté', () {
+      expect(whatsappUri('22 45 10 03', 'م').toString(), startsWith('https://wa.me/22222451003?text='));
+      expect(whatsappUri('+222 22451003', 'م').toString(), startsWith('https://wa.me/22222451003?text='));
+      expect(whatsappUri('0022222451003', 'م').toString(), startsWith('https://wa.me/22222451003?text='));
+      expect(whatsappUri(null, 'م').toString(), startsWith('https://wa.me/?text='));
     });
   });
 
@@ -273,6 +336,128 @@ void main() {
       expect(sent['article'], {'nom': 'فيلة'});
       expect(sent['livraison'], 1500);
       expect(sent['cout'], 0);
+    });
+
+    testWidgets('saisie : une commande de plusieurs types part en une ligne par type, avec la livraison une seule fois', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      Get.put(ThermalPrinterService(await SharedPreferences.getInstance()));
+      controller.articles.add({'id': 'a1', 'nom_ar': 'كبارو', 'prix_achat': 2000, 'prix_vente': 2500});
+      // Comme dans l'application : le formulaire s'ouvre au-dessus de la liste des ventes.
+      await show(tester, Builder(builder: (context) => Scaffold(body: TextButton(onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => OrderSaleFormPage(controller: controller))), child: const Text('ouvrir')))));
+      await tester.tap(find.text('ouvrir'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const Key('os-client-name')), 'أم خالد');
+      await tester.enterText(find.byKey(const Key('os-client-phone')), '22 45 10 03');
+      await tester.enterText(find.byKey(const Key('os-article')), 'سق صغير');
+      await tester.enterText(find.byKey(const Key('os-quantity')), '5');
+      await tester.enterText(find.byKey(const Key('os-buy')), '2000');
+      await tester.enterText(find.byKey(const Key('os-sell')), '3000');
+
+      await tester.ensureVisible(find.byKey(const Key('os-add-line')));
+      await tester.tap(find.byKey(const Key('os-add-line')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ChoiceChip, 'كبارو').last);
+      await tester.pumpAndSettle();
+      expect(text(tester, 'os-buy-1'), '2000', reason: 'les prix du produit sont proposés sur chaque ligne');
+      await tester.enterText(find.byKey(const Key('os-quantity-1')), '4');
+      await tester.enterText(find.byKey(const Key('os-delivery')), '1500');
+      await tester.pump();
+
+      // Totaux de la commande : (5×3000 + 4×2500) − (5×2000 + 4×2000) − 1500 = 5500
+      expect(find.descendant(of: find.byKey(const Key('os-profit')), matching: find.text('5,500 MRU')), findsOneWidget);
+      expect(find.descendant(of: find.byKey(const Key('os-line-total-sell-1')), matching: find.text('10,000 MRU')), findsOneWidget);
+
+      // Changer la quantité d'une ligne recalcule les totaux.
+      await tester.enterText(find.byKey(const Key('os-quantity-1')), '6');
+      await tester.pump();
+      expect(find.descendant(of: find.byKey(const Key('os-profit')), matching: find.text('6,500 MRU')), findsOneWidget);
+
+      await tester.tap(find.text('حفظ'));
+      await tester.pumpAndSettle();
+      expect(controller.saved, hasLength(2));
+      final [first, second] = controller.saved;
+      expect(first['commande_id'], isNotNull);
+      expect(second['commande_id'], first['commande_id']);
+      expect(first['id'], isNot(second['id']));
+      expect(first['livraison'], 1500);
+      expect(second['livraison'], 0, reason: 'la livraison de la commande n\'est comptée qu\'une fois');
+      expect([first['article'], second['article']], [{'nom': 'سق صغير'}, {'id': 'a1', 'nom': 'كبارو'}]);
+      expect(second['client'], first['client']);
+      expect(find.text('وصل'), findsOneWidget, reason: 'le reçu est proposé, pas imposé');
+      await tester.tap(find.text('وصل'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('os-receipt-total')), findsOneWidget);
+      expect(tester.widget<Text>(find.byKey(const Key('os-receipt-total'))).data, '30,000 MRU');
+    });
+
+    testWidgets('saisie : une ligne ajoutée puis laissée vide est ignorée, une ligne se retire', (tester) async {
+      await show(tester, OrderSaleFormPage(controller: controller));
+      await tester.enterText(find.byKey(const Key('os-article')), 'زول');
+      await tester.enterText(find.byKey(const Key('os-quantity')), '2');
+      await tester.enterText(find.byKey(const Key('os-buy')), '1700');
+      await tester.enterText(find.byKey(const Key('os-sell')), '2500');
+      await tester.ensureVisible(find.byKey(const Key('os-add-line')));
+      await tester.tap(find.byKey(const Key('os-add-line')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('حفظ'));
+      await tester.pumpAndSettle();
+      expect(controller.saved, hasLength(1));
+    });
+
+    testWidgets('saisie : une ligne ajoutée se retire', (tester) async {
+      await show(tester, OrderSaleFormPage(controller: controller));
+      await tester.ensureVisible(find.byKey(const Key('os-add-line')));
+      await tester.tap(find.byKey(const Key('os-add-line')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('os-remove-line-1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('os-article-1')), findsNothing);
+    });
+
+    testWidgets('modification : toute la commande s\'ouvre ; une ligne retirée est supprimée', (tester) async {
+      final order = [
+        OrderSale(id: 'l1', orderId: 'cmd', date: DateTime(2026, 12, 18), quantity: 5, buyPrice: 2000, sellPrice: 3000, delivery: 1500, articleNameAr: 'سق صغير'),
+        OrderSale(id: 'l2', orderId: 'cmd', date: DateTime(2026, 12, 18), quantity: 4, buyPrice: 2000, sellPrice: 2500, articleNameAr: 'كبارو'),
+      ];
+      controller.sales.assignAll(order);
+      await show(tester, OrderSaleFormPage(controller: controller, sale: order[1]));
+      expect(text(tester, 'os-article'), 'سق صغير');
+      expect(text(tester, 'os-article-1'), 'كبارو');
+      expect(text(tester, 'os-delivery'), '1500');
+
+      await tester.tap(find.byKey(const Key('os-remove-line-1')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('حفظ'));
+      await tester.pumpAndSettle();
+      expect(controller.saved.single['id'], 'l1');
+      expect(controller.saved.single['commande_id'], 'cmd');
+      expect(controller.deleted, ['l2']);
+    });
+
+    testWidgets('liste : une commande de trois types est une seule carte, avec son total et son reçu', (tester) async {
+      SharedPreferences.setMockInitialValues({});
+      Get.put(ThermalPrinterService(await SharedPreferences.getInstance()));
+      controller.sales.assignAll([
+        OrderSale(id: 'l1', orderId: 'cmd', date: DateTime(2026, 12, 18), quantity: 5, buyPrice: 2000, sellPrice: 3000, delivery: 1500, clientNameAr: 'أم خالد', articleNameAr: 'سق صغير'),
+        OrderSale(id: 'l2', orderId: 'cmd', date: DateTime(2026, 12, 18), quantity: 4, buyPrice: 2000, sellPrice: 2500, clientNameAr: 'أم خالد', articleNameAr: 'كبارو'),
+        OrderSale(id: 'l3', orderId: 'cmd', date: DateTime(2026, 12, 18), quantity: 2, buyPrice: 1700, sellPrice: 2500, clientNameAr: 'أم خالد', articleNameAr: 'زول'),
+      ]);
+      await show(tester, OrderSalesPage(controller: controller));
+      expect(find.byType(Card), findsOneWidget);
+      expect(find.text('30,000 MRU'), findsOneWidget);
+      expect(find.text('+7,100 MRU'), findsOneWidget);
+      for (final name in ['سق صغير', 'كبارو', 'زول']) {
+        expect(find.textContaining(name), findsOneWidget);
+      }
+
+      await tester.tap(find.byKey(const Key('os-card-receipt')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('×'), findsNWidgets(3));
+      expect(tester.widget<Text>(find.byKey(const Key('os-receipt-total'))).data, '30,000 MRU');
+      expect(find.text('2,000 MRU'), findsNothing, reason: 'jamais de prix d\'achat sur le reçu');
+      expect(find.byIcon(Icons.chat), findsOneWidget, reason: 'envoi par WhatsApp');
+      expect(find.byIcon(Icons.print_outlined), findsOneWidget, reason: 'impression');
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('saisie : rien ne part sans produit, quantité ni prix', (tester) async {

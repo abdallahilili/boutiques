@@ -166,6 +166,7 @@ class InvoiceData {
       'bon_livraison' => arabic ? 'سند تسليم' : 'Bon de livraison',
       'avoir' => arabic ? 'إشعار دائن' : 'Avoir',
       'ticket' => arabic ? 'تذكرة' : 'Ticket',
+      'recu' => arabic ? 'وصل' : 'Reçu',
       _ => arabic ? 'فاتورة' : 'Facture',
     };
     final labels = arabic ? (date: 'التاريخ', customer: 'الزبونة', subtotal: 'المجموع الفرعي', discount: 'تخفيض', total: 'المجموع', paid: 'المدفوع', due: 'المتبقي') : (date: 'Date', customer: 'Cliente', subtotal: 'Sous-total', discount: 'Remise', total: 'Total', paid: 'Payé', due: 'Reste dû');

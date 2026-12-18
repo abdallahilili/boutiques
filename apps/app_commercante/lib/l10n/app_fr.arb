@@ -656,5 +656,11 @@
   "osRefArticles": "Produits vendus",
   "osRefCostTypes": "Types de frais",
   "osRefExpenseCategories": "Postes de dépenses",
-  "osUnit": "Unité (kg, pièce…)"
+  "osUnit": "Unité (kg, pièce…)",
+  "osReceipt": "Reçu",
+  "osAddArticle": "Ajouter un autre produit",
+  "osArticleN": "Produit {n}",
+  "@osArticleN": {"placeholders": {"n": {"type": "int"}}},
+  "osRemoveArticle": "Retirer ce produit",
+  "osOrderTotals": "Total de la commande"
 }

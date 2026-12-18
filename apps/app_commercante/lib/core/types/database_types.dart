@@ -3081,6 +3081,7 @@ class OperationsVenteRow {
     required this.creeLe,
     required this.modifieLe,
     this.supprimeLe,
+    this.commandeId,
   });
 
   final String id;
@@ -3098,6 +3099,7 @@ class OperationsVenteRow {
   final DateTime creeLe;
   final DateTime modifieLe;
   final DateTime? supprimeLe;
+  final String? commandeId;
 
   factory OperationsVenteRow.depuisJson(Map<String, dynamic> json) =>
       OperationsVenteRow(
@@ -3124,6 +3126,9 @@ class OperationsVenteRow {
         supprimeLe: json['supprime_le'] == null
             ? null
             : DateTime.parse(json['supprime_le'] as String),
+        commandeId: json['commande_id'] == null
+            ? null
+            : json['commande_id'] as String,
       );
 
   Map<String, dynamic> versJson() => {
@@ -3142,6 +3147,7 @@ class OperationsVenteRow {
     'cree_le': creeLe.toIso8601String(),
     'modifie_le': modifieLe.toIso8601String(),
     'supprime_le': supprimeLe?.toIso8601String(),
+    'commande_id': commandeId,
   };
 }
 
