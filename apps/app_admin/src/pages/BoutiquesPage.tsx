@@ -35,6 +35,7 @@ function FicheBoutique({ boutique, onFermer }: { boutique: Tables<'boutiques'>; 
       <dl className="grid grid-cols-2 gap-2 text-sm">
         <dt className="text-discret">{t('boutiques.code_boutique')}</dt><dd dir="ltr">{boutique.code_boutique}</dd>
         <dt className="text-discret">{t('boutiques.sous_domaine')}</dt><dd dir="ltr">{boutique.slug}</dd>
+        <dt className="text-discret">{t('commercantes.mode_gestion')}</dt><dd>{t(`mode_gestion.${boutique.mode_gestion}`)}</dd>
         <dt className="text-discret">{t('commun.statut')}</dt><dd><Statut valeur={boutique.statut} /></dd>
         <dt className="text-discret">{t('commun.telephone')}</dt><dd dir="ltr">{boutique.telephone ?? '—'}</dd>
       </dl>
@@ -88,6 +89,7 @@ export function BoutiquesPage() {
           { cle: 'nom', titre: t('commun.boutique'), rendu: (b) => nomLocalise(b, i18n.language) },
           { cle: 'slug', titre: t('boutiques.sous_domaine'), rendu: (b) => <span dir="ltr">{b.slug}</span> },
           { cle: 'code', titre: t('boutiques.code_boutique'), rendu: (b) => <span dir="ltr">{b.code_boutique}</span> },
+          { cle: 'mode', titre: t('commercantes.mode_gestion'), rendu: (b) => t(`mode_gestion.${b.mode_gestion}`) },
           { cle: 'statut', titre: t('commun.statut'), rendu: (b) => <Statut valeur={b.statut} /> },
           { cle: 'date', titre: t('commun.date'), rendu: (b) => formaterDate(b.cree_le, i18n.language) },
           {

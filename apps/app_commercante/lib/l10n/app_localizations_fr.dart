@@ -1893,4 +1893,135 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get noImageHint =>
       'Pas de photo ? Choisissez une icône dans la liste.';
+
+  @override
+  String get osTabSales => 'Ventes';
+
+  @override
+  String get osTabSummary => 'Bilan';
+
+  @override
+  String get osNewOperation => 'Nouvelle vente';
+
+  @override
+  String get osEditOperation => 'Modifier la vente';
+
+  @override
+  String get osSearch => 'Cliente, téléphone, produit';
+
+  @override
+  String get osClientName => 'Nom de la cliente';
+
+  @override
+  String get osClientPhone => 'Téléphone de la cliente';
+
+  @override
+  String get osArticle => 'Produit';
+
+  @override
+  String get osQuantity => 'Quantité';
+
+  @override
+  String get osBuyPrice => 'Prix d’achat';
+
+  @override
+  String get osSellPrice => 'Prix de vente';
+
+  @override
+  String get osTotalBuy => 'Total achat';
+
+  @override
+  String get osTotalSell => 'Total vente';
+
+  @override
+  String get osDelivery => 'Livraison';
+
+  @override
+  String get osCosts => 'Frais';
+
+  @override
+  String get osCostType => 'Type de frais';
+
+  @override
+  String get osProfit => 'Bénéfice net';
+
+  @override
+  String get osTotalQuantity => 'Quantité totale';
+
+  @override
+  String get osTotalDelivery => 'Total livraison';
+
+  @override
+  String get osTotalCosts => 'Total frais';
+
+  @override
+  String get osSalesProfit => 'Bénéfice des ventes';
+
+  @override
+  String get osIndirect => 'Dépenses (frais indirects)';
+
+  @override
+  String get osTotalIndirect => 'Total des dépenses';
+
+  @override
+  String get osUncategorized => 'Sans catégorie';
+
+  @override
+  String get osSaveAndNew => 'Enregistrer + autre';
+
+  @override
+  String get osSaved => 'Vente enregistrée';
+
+  @override
+  String get osNoOperations => 'Aucune vente sur cette période';
+
+  @override
+  String get osDelete => 'Supprimer';
+
+  @override
+  String get osDeleteConfirm => 'Supprimer cette vente ?';
+
+  @override
+  String get osDeleteExpenseConfirm => 'Supprimer cette dépense ?';
+
+  @override
+  String get osPeriodToday => 'Aujourd’hui';
+
+  @override
+  String get osPeriodMonth => 'Ce mois';
+
+  @override
+  String get osPeriodAll => 'Tout';
+
+  @override
+  String get osPeriodCustom => 'Période';
+
+  @override
+  String get osTableView => 'Afficher en tableau';
+
+  @override
+  String get osListView => 'Afficher en liste';
+
+  @override
+  String get osPending => 'En attente d’envoi';
+
+  @override
+  String osAddExpenseTo(String name) {
+    return 'Ajouter : $name';
+  }
+
+  @override
+  String get osEditCategories => 'Modifier les postes';
+
+  @override
+  String get osRefArticles => 'Produits vendus';
+
+  @override
+  String get osRefCostTypes => 'Types de frais';
+
+  @override
+  String get osRefExpenseCategories => 'Postes de dépenses';
+
+  @override
+  String get osUnit => 'Unité (kg, pièce…)';
 }

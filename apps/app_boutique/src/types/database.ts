@@ -112,6 +112,48 @@ export type Database = {
         }
         Relationships: []
         }
+        articles_vente: {
+        Row: {
+          id: string
+          boutique_id: string
+          nom_ar: string | null
+          nom_fr: string | null
+          unite: string | null
+          prix_achat: number | null
+          prix_vente: number | null
+          actif: boolean
+          cree_par: string | null
+          cree_le: string
+          modifie_le: string
+        }
+        Insert: {
+          id?: string
+          boutique_id: string
+          nom_ar?: string | null
+          nom_fr?: string | null
+          unite?: string | null
+          prix_achat?: number | null
+          prix_vente?: number | null
+          actif?: boolean
+          cree_par?: string | null
+          cree_le?: string
+          modifie_le?: string
+        }
+        Update: {
+          id?: string
+          boutique_id?: string
+          nom_ar?: string | null
+          nom_fr?: string | null
+          unite?: string | null
+          prix_achat?: number | null
+          prix_vente?: number | null
+          actif?: boolean
+          cree_par?: string | null
+          cree_le?: string
+          modifie_le?: string
+        }
+        Relationships: []
+        }
         bannieres_site: {
         Row: {
           id: string
@@ -172,6 +214,7 @@ export type Database = {
           parametres: Json
           cree_le: string
           modifie_le: string
+          mode_gestion: Database['public']['Enums']['mode_gestion_boutique']
         }
         Insert: {
           id?: string
@@ -193,6 +236,7 @@ export type Database = {
           parametres?: Json
           cree_le?: string
           modifie_le?: string
+          mode_gestion?: Database['public']['Enums']['mode_gestion_boutique']
         }
         Update: {
           id?: string
@@ -214,6 +258,7 @@ export type Database = {
           parametres?: Json
           cree_le?: string
           modifie_le?: string
+          mode_gestion?: Database['public']['Enums']['mode_gestion_boutique']
         }
         Relationships: []
         }
@@ -1411,6 +1456,60 @@ export type Database = {
         }
         Relationships: []
         }
+        operations_vente: {
+        Row: {
+          id: string
+          boutique_id: string
+          client_id: string | null
+          article_id: string
+          type_cout_id: string | null
+          date_operation: string
+          quantite: number
+          prix_achat: number
+          prix_vente: number
+          livraison: number
+          cout: number
+          utilisateur_id: string | null
+          cree_le: string
+          modifie_le: string
+          supprime_le: string | null
+        }
+        Insert: {
+          id?: string
+          boutique_id: string
+          client_id?: string | null
+          article_id: string
+          type_cout_id?: string | null
+          date_operation?: string
+          quantite: number
+          prix_achat: number
+          prix_vente: number
+          livraison?: number
+          cout?: number
+          utilisateur_id?: string | null
+          cree_le?: string
+          modifie_le?: string
+          supprime_le?: string | null
+        }
+        Update: {
+          id?: string
+          boutique_id?: string
+          client_id?: string | null
+          article_id?: string
+          type_cout_id?: string | null
+          date_operation?: string
+          quantite?: number
+          prix_achat?: number
+          prix_vente?: number
+          livraison?: number
+          cout?: number
+          utilisateur_id?: string | null
+          cree_le?: string
+          modifie_le?: string
+          supprime_le?: string | null
+        }
+        Relationships: []
+        }
         pages_site: {
         Row: {
           id: string
@@ -2182,6 +2281,42 @@ export type Database = {
         }
         Relationships: []
         }
+        types_couts: {
+        Row: {
+          id: string
+          boutique_id: string
+          nom_ar: string | null
+          nom_fr: string | null
+          ordre: number
+          actif: boolean
+          cree_par: string | null
+          cree_le: string
+          modifie_le: string
+        }
+        Insert: {
+          id?: string
+          boutique_id: string
+          nom_ar?: string | null
+          nom_fr?: string | null
+          ordre?: number
+          actif?: boolean
+          cree_par?: string | null
+          cree_le?: string
+          modifie_le?: string
+        }
+        Update: {
+          id?: string
+          boutique_id?: string
+          nom_ar?: string | null
+          nom_fr?: string | null
+          ordre?: number
+          actif?: boolean
+          cree_par?: string | null
+          cree_le?: string
+          modifie_le?: string
+        }
+        Relationships: []
+        }
         unites: {
         Row: {
           id: string
@@ -2756,6 +2891,12 @@ export type Database = {
       }
         Returns: undefined
       }
+      enregistrer_operation_vente: {
+        Args: {
+        p_donnees: Json
+      }
+        Returns: Json
+      }
       enregistrer_paiement: {
         Args: {
         p_donnees: Json
@@ -2834,6 +2975,12 @@ export type Database = {
         p_fenetre_secondes: number
       }
         Returns: undefined
+      }
+      liste_operations_vente: {
+        Args: {
+        p_boutique: string
+      }
+        Returns: Json
       }
       liste_transferts: {
         Args: {
@@ -2956,6 +3103,12 @@ export type Database = {
       }
         Returns: Json
       }
+      supprimer_operation_vente: {
+        Args: {
+        p_donnees: Json
+      }
+        Returns: Json
+      }
       tableau_de_bord: {
         Args: {
         p_boutique_id: string
@@ -2982,6 +3135,7 @@ export type Database = {
     }
     Enums: {
       canal_vente: 'caisse' | 'site_web' | 'whatsapp' | 'instagram' | 'facebook' | 'telephone' | 'autre'
+      mode_gestion_boutique: 'pos' | 'commande'
       mode_livraison: 'livraison' | 'retrait'
       mode_paiement_abonnement: 'especes' | 'virement' | 'mobile_money'
       mode_paiement_commande: 'a_la_livraison' | 'mobile_money' | 'especes' | 'autre'

@@ -3691,6 +3691,264 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'لا توجد صورة؟ اختر أيقونة من القائمة.'**
   String get noImageHint;
+
+  /// No description provided for @osTabSales.
+  ///
+  /// In ar, this message translates to:
+  /// **'المبيعات'**
+  String get osTabSales;
+
+  /// No description provided for @osTabSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملخص'**
+  String get osTabSummary;
+
+  /// No description provided for @osNewOperation.
+  ///
+  /// In ar, this message translates to:
+  /// **'عملية جديدة'**
+  String get osNewOperation;
+
+  /// No description provided for @osEditOperation.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل العملية'**
+  String get osEditOperation;
+
+  /// No description provided for @osSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'بحث: زبون، رقم، نوع'**
+  String get osSearch;
+
+  /// No description provided for @osClientName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسم الزبون'**
+  String get osClientName;
+
+  /// No description provided for @osClientPhone.
+  ///
+  /// In ar, this message translates to:
+  /// **'رقم الزبون'**
+  String get osClientPhone;
+
+  /// No description provided for @osArticle.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوع'**
+  String get osArticle;
+
+  /// No description provided for @osQuantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكمية'**
+  String get osQuantity;
+
+  /// No description provided for @osBuyPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر الشراء'**
+  String get osBuyPrice;
+
+  /// No description provided for @osSellPrice.
+  ///
+  /// In ar, this message translates to:
+  /// **'سعر البيع'**
+  String get osSellPrice;
+
+  /// No description provided for @osTotalBuy.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الشراء'**
+  String get osTotalBuy;
+
+  /// No description provided for @osTotalSell.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي البيع'**
+  String get osTotalSell;
+
+  /// No description provided for @osDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'التوصيل'**
+  String get osDelivery;
+
+  /// No description provided for @osCosts.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكاليف'**
+  String get osCosts;
+
+  /// No description provided for @osCostType.
+  ///
+  /// In ar, this message translates to:
+  /// **'نوع التكلفة'**
+  String get osCostType;
+
+  /// No description provided for @osProfit.
+  ///
+  /// In ar, this message translates to:
+  /// **'الربح الصافي'**
+  String get osProfit;
+
+  /// No description provided for @osTotalQuantity.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي الكمية'**
+  String get osTotalQuantity;
+
+  /// No description provided for @osTotalDelivery.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي التوصيل'**
+  String get osTotalDelivery;
+
+  /// No description provided for @osTotalCosts.
+  ///
+  /// In ar, this message translates to:
+  /// **'إجمالي التكاليف'**
+  String get osTotalCosts;
+
+  /// No description provided for @osSalesProfit.
+  ///
+  /// In ar, this message translates to:
+  /// **'الربح من المبيعات'**
+  String get osSalesProfit;
+
+  /// No description provided for @osIndirect.
+  ///
+  /// In ar, this message translates to:
+  /// **'التكاليف غير المباشرة'**
+  String get osIndirect;
+
+  /// No description provided for @osTotalIndirect.
+  ///
+  /// In ar, this message translates to:
+  /// **'مجموع التكاليف غير المباشرة'**
+  String get osTotalIndirect;
+
+  /// No description provided for @osUncategorized.
+  ///
+  /// In ar, this message translates to:
+  /// **'بدون بند'**
+  String get osUncategorized;
+
+  /// No description provided for @osSaveAndNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'حفظ وإضافة أخرى'**
+  String get osSaveAndNew;
+
+  /// No description provided for @osSaved.
+  ///
+  /// In ar, this message translates to:
+  /// **'تم تسجيل العملية'**
+  String get osSaved;
+
+  /// No description provided for @osNoOperations.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد عمليات في هذه الفترة'**
+  String get osNoOperations;
+
+  /// No description provided for @osDelete.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف'**
+  String get osDelete;
+
+  /// No description provided for @osDeleteConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف هذه العملية؟'**
+  String get osDeleteConfirm;
+
+  /// No description provided for @osDeleteExpenseConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف هذا المصروف؟'**
+  String get osDeleteExpenseConfirm;
+
+  /// No description provided for @osPeriodToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'اليوم'**
+  String get osPeriodToday;
+
+  /// No description provided for @osPeriodMonth.
+  ///
+  /// In ar, this message translates to:
+  /// **'هذا الشهر'**
+  String get osPeriodMonth;
+
+  /// No description provided for @osPeriodAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
+  String get osPeriodAll;
+
+  /// No description provided for @osPeriodCustom.
+  ///
+  /// In ar, this message translates to:
+  /// **'فترة'**
+  String get osPeriodCustom;
+
+  /// No description provided for @osTableView.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض كجدول'**
+  String get osTableView;
+
+  /// No description provided for @osListView.
+  ///
+  /// In ar, this message translates to:
+  /// **'عرض كقائمة'**
+  String get osListView;
+
+  /// No description provided for @osPending.
+  ///
+  /// In ar, this message translates to:
+  /// **'بانتظار المزامنة'**
+  String get osPending;
+
+  /// No description provided for @osAddExpenseTo.
+  ///
+  /// In ar, this message translates to:
+  /// **'إضافة مصروف: {name}'**
+  String osAddExpenseTo(String name);
+
+  /// No description provided for @osEditCategories.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل البنود'**
+  String get osEditCategories;
+
+  /// No description provided for @osRefArticles.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنواع المنتجات المباعة'**
+  String get osRefArticles;
+
+  /// No description provided for @osRefCostTypes.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنواع التكاليف المباشرة'**
+  String get osRefCostTypes;
+
+  /// No description provided for @osRefExpenseCategories.
+  ///
+  /// In ar, this message translates to:
+  /// **'بنود المصاريف'**
+  String get osRefExpenseCategories;
+
+  /// No description provided for @osUnit.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوحدة (كغ، قطعة…)'**
+  String get osUnit;
 }
 
 class _AppLocalizationsDelegate

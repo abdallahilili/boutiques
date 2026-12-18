@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { supabase } from '@/lib/supabase'
 import type { Tables } from '@/types/database'
 
-export type BoutiqueResume = Pick<Tables<'boutiques'>, 'id' | 'nom_ar' | 'nom_fr' | 'slug' | 'statut' | 'devise' | 'commercante_id' | 'code_boutique'>
+export type BoutiqueResume = Pick<Tables<'boutiques'>, 'id' | 'nom_ar' | 'nom_fr' | 'slug' | 'statut' | 'devise' | 'commercante_id' | 'code_boutique' | 'mode_gestion'>
 
 /** Toutes les boutiques (≈ 100 en V1) : sert de table de correspondance id → nom pour les autres écrans. */
 export function useBoutiques() {
@@ -10,7 +10,7 @@ export function useBoutiques() {
     queryKey: ['boutiques', 'resume'],
     queryFn: async () => {
       const { data, error } = await supabase.from('boutiques')
-        .select('id, nom_ar, nom_fr, slug, statut, devise, commercante_id, code_boutique').order('cree_le', { ascending: false })
+        .select('id, nom_ar, nom_fr, slug, statut, devise, commercante_id, code_boutique, mode_gestion').order('cree_le', { ascending: false })
       if (error) throw new Error(error.message)
       return data as BoutiqueResume[]
     },

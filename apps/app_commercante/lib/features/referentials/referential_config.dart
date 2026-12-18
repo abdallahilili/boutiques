@@ -52,6 +52,9 @@ class RefConfig {
         'abreviation' => (l) => l.abbreviation,
         'telephone' => (l) => l.phone,
         'adresse' => (l) => l.address,
+        'unite' => (l) => l.osUnit,
+        'prix_achat' => (l) => l.osBuyPrice,
+        'prix_vente' => (l) => l.osSellPrice,
         _ => (l) => f.key,
       };
 
@@ -117,5 +120,23 @@ abstract final class RefConfigs {
     fields: const [RefField('telephone', RefFieldKind.text), RefField('adresse', RefFieldKind.text)],
   );
 
-  static final all = [categories, colors, models, sizes, brands, units, paymentModes, deliveryZones, suppliers];
+  static final saleArticles = RefConfig(
+    table: Tables.articlesVente,
+    title: (l) => l.osRefArticles,
+    fields: const [RefField('unite', RefFieldKind.text), RefField('prix_achat', RefFieldKind.number), RefField('prix_vente', RefFieldKind.number)],
+  );
+  static final costTypes = RefConfig(table: Tables.typesCouts, title: (l) => l.osRefCostTypes, reorderable: true, fields: const []);
+  static final expenseCategories = RefConfig(
+    table: Tables.categoriesDepenses,
+    title: (l) => l.osRefExpenseCategories,
+    tracksAuthor: false,
+    writePermission: 'depenses.gerer',
+    readPermission: 'depenses.gerer',
+    fields: const [],
+  );
+
+  static final all = [categories, colors, models, sizes, brands, units, paymentModes, deliveryZones, suppliers, expenseCategories];
+
+  /// Référentiels d'une boutique « vente sur commande ».
+  static final orderMode = [saleArticles, costTypes, expenseCategories, paymentModes];
 }

@@ -17,6 +17,17 @@ enum CanalVente {
       values.firstWhere((e) => e.valeur == valeur);
 }
 
+enum ModeGestionBoutique {
+  pos('pos'),
+  commande('commande');
+
+  const ModeGestionBoutique(this.valeur);
+  final String valeur;
+
+  static ModeGestionBoutique depuisJson(String valeur) =>
+      values.firstWhere((e) => e.valeur == valeur);
+}
+
 enum ModeLivraison {
   livraison('livraison'),
   retrait('retrait');
@@ -280,6 +291,7 @@ abstract final class Tables {
   static const abonnements = 'abonnements';
   static const ajustementsStock = 'ajustements_stock';
   static const appareils = 'appareils';
+  static const articlesVente = 'articles_vente';
   static const bannieresSite = 'bannieres_site';
   static const bannieresSitePubliques = 'bannieres_site_publiques';
   static const boutiques = 'boutiques';
@@ -320,6 +332,7 @@ abstract final class Tables {
   static const mouvementsStock = 'mouvements_stock';
   static const mouvementsStockVue = 'mouvements_stock_vue';
   static const notifications = 'notifications';
+  static const operationsVente = 'operations_vente';
   static const pagesSite = 'pages_site';
   static const pagesSitePubliques = 'pages_site_publiques';
   static const paiements = 'paiements';
@@ -345,6 +358,7 @@ abstract final class Tables {
   static const tentativesConnexion = 'tentatives_connexion';
   static const themesSite = 'themes_site';
   static const transferts = 'transferts';
+  static const typesCouts = 'types_couts';
   static const unites = 'unites';
   static const variantesProduit = 'variantes_produit';
   static const variantesPubliques = 'variantes_publiques';
@@ -377,6 +391,7 @@ abstract final class Rpc {
   static const enregistrerDepense = 'enregistrer_depense';
   static const enregistrerEchecConnexion = 'enregistrer_echec_connexion';
   static const enregistrerJetonFcm = 'enregistrer_jeton_fcm';
+  static const enregistrerOperationVente = 'enregistrer_operation_vente';
   static const enregistrerPaiement = 'enregistrer_paiement';
   static const enregistrerPaiementAbonnement =
       'enregistrer_paiement_abonnement';
@@ -390,6 +405,7 @@ abstract final class Rpc {
   static const inviterMembre = 'inviter_membre';
   static const joindreJustificatifCommande = 'joindre_justificatif_commande';
   static const limiterRequete = 'limiter_requete';
+  static const listeOperationsVente = 'liste_operations_vente';
   static const listeTransferts = 'liste_transferts';
   static const mesPermissions = 'mes_permissions';
   static const modifierDevis = 'modifier_devis';
@@ -408,6 +424,7 @@ abstract final class Rpc {
   static const resoudreBoutique = 'resoudre_boutique';
   static const suivreCommande = 'suivre_commande';
   static const suivreCommandesParTelephone = 'suivre_commandes_par_telephone';
+  static const supprimerOperationVente = 'supprimer_operation_vente';
   static const tableauDeBord = 'tableau_de_bord';
   static const traiterAbonnements = 'traiter_abonnements';
   static const validerEcartStock = 'valider_ecart_stock';
@@ -571,6 +588,68 @@ class AppareilsRow {
   };
 }
 
+/// Table `articles_vente`.
+class ArticlesVenteRow {
+  const ArticlesVenteRow({
+    required this.id,
+    required this.boutiqueId,
+    this.nomAr,
+    this.nomFr,
+    this.unite,
+    this.prixAchat,
+    this.prixVente,
+    required this.actif,
+    this.creePar,
+    required this.creeLe,
+    required this.modifieLe,
+  });
+
+  final String id;
+  final String boutiqueId;
+  final String? nomAr;
+  final String? nomFr;
+  final String? unite;
+  final double? prixAchat;
+  final double? prixVente;
+  final bool actif;
+  final String? creePar;
+  final DateTime creeLe;
+  final DateTime modifieLe;
+
+  factory ArticlesVenteRow.depuisJson(Map<String, dynamic> json) =>
+      ArticlesVenteRow(
+        id: json['id'] as String,
+        boutiqueId: json['boutique_id'] as String,
+        nomAr: json['nom_ar'] == null ? null : json['nom_ar'] as String,
+        nomFr: json['nom_fr'] == null ? null : json['nom_fr'] as String,
+        unite: json['unite'] == null ? null : json['unite'] as String,
+        prixAchat: json['prix_achat'] == null
+            ? null
+            : (json['prix_achat'] as num).toDouble(),
+        prixVente: json['prix_vente'] == null
+            ? null
+            : (json['prix_vente'] as num).toDouble(),
+        actif: json['actif'] as bool,
+        creePar: json['cree_par'] == null ? null : json['cree_par'] as String,
+        creeLe: DateTime.parse(json['cree_le'] as String),
+        modifieLe: DateTime.parse(json['modifie_le'] as String),
+      );
+
+  Map<String, dynamic> versJson() => {
+    'id': id,
+    'boutique_id': boutiqueId,
+    'nom_ar': nomAr,
+    'nom_fr': nomFr,
+    'unite': unite,
+    'prix_achat': prixAchat,
+    'prix_vente': prixVente,
+    'actif': actif,
+    'cree_par': creePar,
+    'cree_le': creeLe.toIso8601String(),
+    'modifie_le': modifieLe.toIso8601String(),
+  };
+}
+
 /// Table `bannieres_site`.
 class BannieresSiteRow {
   const BannieresSiteRow({
@@ -693,6 +772,7 @@ class BoutiquesRow {
     required this.parametres,
     required this.creeLe,
     required this.modifieLe,
+    required this.modeGestion,
   });
 
   final String id;
@@ -714,6 +794,7 @@ class BoutiquesRow {
   final dynamic parametres;
   final DateTime creeLe;
   final DateTime modifieLe;
+  final ModeGestionBoutique modeGestion;
 
   factory BoutiquesRow.depuisJson(Map<String, dynamic> json) => BoutiquesRow(
     id: json['id'] as String,
@@ -737,6 +818,7 @@ class BoutiquesRow {
     parametres: json['parametres'],
     creeLe: DateTime.parse(json['cree_le'] as String),
     modifieLe: DateTime.parse(json['modifie_le'] as String),
+    modeGestion: ModeGestionBoutique.depuisJson(json['mode_gestion'] as String),
   );
 
   Map<String, dynamic> versJson() => {
@@ -759,6 +841,7 @@ class BoutiquesRow {
     'parametres': parametres,
     'cree_le': creeLe.toIso8601String(),
     'modifie_le': modifieLe.toIso8601String(),
+    'mode_gestion': modeGestion.valeur,
   };
 }
 
@@ -2980,6 +3063,88 @@ class NotificationsRow {
   };
 }
 
+/// Table `operations_vente`.
+class OperationsVenteRow {
+  const OperationsVenteRow({
+    required this.id,
+    required this.boutiqueId,
+    this.clientId,
+    required this.articleId,
+    this.typeCoutId,
+    required this.dateOperation,
+    required this.quantite,
+    required this.prixAchat,
+    required this.prixVente,
+    required this.livraison,
+    required this.cout,
+    this.utilisateurId,
+    required this.creeLe,
+    required this.modifieLe,
+    this.supprimeLe,
+  });
+
+  final String id;
+  final String boutiqueId;
+  final String? clientId;
+  final String articleId;
+  final String? typeCoutId;
+  final DateTime dateOperation;
+  final double quantite;
+  final double prixAchat;
+  final double prixVente;
+  final double livraison;
+  final double cout;
+  final String? utilisateurId;
+  final DateTime creeLe;
+  final DateTime modifieLe;
+  final DateTime? supprimeLe;
+
+  factory OperationsVenteRow.depuisJson(Map<String, dynamic> json) =>
+      OperationsVenteRow(
+        id: json['id'] as String,
+        boutiqueId: json['boutique_id'] as String,
+        clientId: json['client_id'] == null
+            ? null
+            : json['client_id'] as String,
+        articleId: json['article_id'] as String,
+        typeCoutId: json['type_cout_id'] == null
+            ? null
+            : json['type_cout_id'] as String,
+        dateOperation: DateTime.parse(json['date_operation'] as String),
+        quantite: (json['quantite'] as num).toDouble(),
+        prixAchat: (json['prix_achat'] as num).toDouble(),
+        prixVente: (json['prix_vente'] as num).toDouble(),
+        livraison: (json['livraison'] as num).toDouble(),
+        cout: (json['cout'] as num).toDouble(),
+        utilisateurId: json['utilisateur_id'] == null
+            ? null
+            : json['utilisateur_id'] as String,
+        creeLe: DateTime.parse(json['cree_le'] as String),
+        modifieLe: DateTime.parse(json['modifie_le'] as String),
+        supprimeLe: json['supprime_le'] == null
+            ? null
+            : DateTime.parse(json['supprime_le'] as String),
+      );
+
+  Map<String, dynamic> versJson() => {
+    'id': id,
+    'boutique_id': boutiqueId,
+    'client_id': clientId,
+    'article_id': articleId,
+    'type_cout_id': typeCoutId,
+    'date_operation': dateOperation.toIso8601String(),
+    'quantite': quantite,
+    'prix_achat': prixAchat,
+    'prix_vente': prixVente,
+    'livraison': livraison,
+    'cout': cout,
+    'utilisateur_id': utilisateurId,
+    'cree_le': creeLe.toIso8601String(),
+    'modifie_le': modifieLe.toIso8601String(),
+    'supprime_le': supprimeLe?.toIso8601String(),
+  };
+}
+
 /// Table `pages_site`.
 class PagesSiteRow {
   const PagesSiteRow({
@@ -4603,6 +4768,55 @@ class TransfertsRow {
     'reception_id': receptionId,
     'cree_le': creeLe.toIso8601String(),
     'repondu_le': reponduLe?.toIso8601String(),
+  };
+}
+
+/// Table `types_couts`.
+class TypesCoutsRow {
+  const TypesCoutsRow({
+    required this.id,
+    required this.boutiqueId,
+    this.nomAr,
+    this.nomFr,
+    required this.ordre,
+    required this.actif,
+    this.creePar,
+    required this.creeLe,
+    required this.modifieLe,
+  });
+
+  final String id;
+  final String boutiqueId;
+  final String? nomAr;
+  final String? nomFr;
+  final int ordre;
+  final bool actif;
+  final String? creePar;
+  final DateTime creeLe;
+  final DateTime modifieLe;
+
+  factory TypesCoutsRow.depuisJson(Map<String, dynamic> json) => TypesCoutsRow(
+    id: json['id'] as String,
+    boutiqueId: json['boutique_id'] as String,
+    nomAr: json['nom_ar'] == null ? null : json['nom_ar'] as String,
+    nomFr: json['nom_fr'] == null ? null : json['nom_fr'] as String,
+    ordre: json['ordre'] as int,
+    actif: json['actif'] as bool,
+    creePar: json['cree_par'] == null ? null : json['cree_par'] as String,
+    creeLe: DateTime.parse(json['cree_le'] as String),
+    modifieLe: DateTime.parse(json['modifie_le'] as String),
+  );
+
+  Map<String, dynamic> versJson() => {
+    'id': id,
+    'boutique_id': boutiqueId,
+    'nom_ar': nomAr,
+    'nom_fr': nomFr,
+    'ordre': ordre,
+    'actif': actif,
+    'cree_par': creePar,
+    'cree_le': creeLe.toIso8601String(),
+    'modifie_le': modifieLe.toIso8601String(),
   };
 }
 

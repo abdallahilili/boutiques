@@ -59,7 +59,8 @@ class _OnboardingPageState extends State<OnboardingPage> {
   Future<void> _next() async {
     final l10n = AppLocalizations.of(context);
     if (_step == 0 && !(_key.currentState?.validate() ?? false)) return;
-    if (_step < 2) {
+    // Boutique sur commande : ni catégories ni caisse, seules les informations de la boutique sont demandées.
+    if (!_shop.orderMode && _step < 2) {
       setState(() => _step++);
       return;
     }
@@ -102,7 +103,7 @@ class _OnboardingPageState extends State<OnboardingPage> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final arabic = Localizations.localeOf(context).languageCode == 'ar';
-    final steps = [l10n.onboardingShop, l10n.onboardingCategories, l10n.onboardingPayment];
+    final steps = [l10n.onboardingShop, if (!_shop.orderMode) ...[l10n.onboardingCategories, l10n.onboardingPayment]];
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.onboardingTitle)),

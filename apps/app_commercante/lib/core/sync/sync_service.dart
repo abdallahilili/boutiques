@@ -23,6 +23,8 @@ abstract final class OutboxKind {
   static const sessionClose = 'session_fermer';
   static const expense = 'depense';
   static const customer = 'client';
+  static const orderSale = 'operation_vente';
+  static const orderSaleDelete = 'operation_vente_suppression';
 
   static String rpc(String kind) => switch (kind) {
         sale => Rpc.enregistrerVente,
@@ -33,6 +35,8 @@ abstract final class OutboxKind {
         sessionClose => Rpc.fermerSessionCaisse,
         expense => Rpc.enregistrerDepense,
         customer => Rpc.enregistrerClient,
+        orderSale => Rpc.enregistrerOperationVente,
+        orderSaleDelete => Rpc.supprimerOperationVente,
         _ => throw ArgumentError('Type d\'opération inconnu : $kind'),
       };
 
@@ -96,8 +100,11 @@ class SyncService extends GetxService {
     try {
       await pushOutbox();
       await pullCatalog();
-      await pullRecentDocuments();
-      await ensureNumberRange(OutboxKindDocument.invoice);
+      // Une boutique sur commande n'émet ni factures ni tickets.
+      if (!_shop.orderMode) {
+        await pullRecentDocuments();
+        await ensureNumberRange(OutboxKindDocument.invoice);
+      }
       lastSync.value = DateTime.now();
       online.value = true;
     } catch (e) {

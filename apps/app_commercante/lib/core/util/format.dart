@@ -20,6 +20,10 @@ String formatMoney(num value, {required String currency, int? decimals}) {
 /// Quantité sans décimales inutiles (3 → « 3 », 2.5 → « 2.5 »).
 String formatQuantity(num value) => value == value.roundToDouble() ? value.toStringAsFixed(0) : value.toStringAsFixed(3).replaceFirst(RegExp(r'0+$'), '');
 
+/// Isole un texte de gauche à droite dans une phrase : sans cela, les groupes d'un numéro de téléphone
+/// (« 36 30 52 89 ») s'affichent dans l'ordre inverse en arabe.
+String ltrIsolate(String text) => '\u2066$text\u2069';
+
 /// Remplace les chiffres arabo-indiens (٠-٩) et persans (۰-۹) par 0-9 : l'application affiche toujours des chiffres occidentaux.
 String westernDigits(String text) => text.replaceAllMapped(RegExp('[٠-٩۰-۹]'), (m) {
       final c = m[0]!.codeUnitAt(0);

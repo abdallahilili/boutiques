@@ -11,3 +11,11 @@ export function messageCodeInitial(telephone: string, code: string): string {
     `Bonjour ! Votre compte est créé. Identifiant : ${telephone} — Code : ${code}`,
   ].join("\n");
 }
+
+/** Message bilingue après modification des identifiants de connexion par l'éditeur. */
+export function messageCodeModifie(telephone: string, code: string): string {
+  return [
+    `مرحباً! تم تحديث بيانات دخولك. المعرّف: ${telephone} — الرمز السري: ${code}`,
+    `Bonjour ! Vos identifiants ont été mis à jour. Identifiant : ${telephone} — Code : ${code}`,
+  ].join("\n");
+}

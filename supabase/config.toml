@@ -75,6 +75,9 @@ verify_jwt = false
 [functions.admin-create-merchant]
 verify_jwt = true
 
+[functions.admin-update-merchant]
+verify_jwt = true
+
 [functions.invite-member]
 verify_jwt = true
 

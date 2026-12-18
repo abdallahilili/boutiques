@@ -41,6 +41,9 @@ class ShopController extends GetxController {
         _ => false,
       };
 
+  /// Boutique « vente sur commande » : ni stock ni caisse, saisie des ventes ligne par ligne.
+  bool get orderMode => active.value?.modeGestion == ModeGestionBoutique.commande;
+
   bool get inGrace => active.value?.statut == StatutBoutique.grace;
 
   bool get onboardingDone {

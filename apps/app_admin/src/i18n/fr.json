@@ -96,7 +96,17 @@
     "serie_boutiques": "Nouvelles boutiques",
     "serie_commandes": "Commandes en ligne"
   },
+  "mode_gestion": {
+    "changer": "Changer le type",
+    "avertissement_commande": "Dans l'application, la caisse, le stock, les factures et les commandes seront masqués (rien n'est supprimé). Attention : la boutique en ligne reste ouverte et peut encore recevoir des commandes que la commerçante ne verra pas. La commerçante doit fermer puis rouvrir l'application.",
+    "avertissement_pos": "Les ventes sur commande et le bilan seront masqués (rien n'est supprimé). Vérifiez que la commerçante a synchronisé ses ventes saisies hors ligne, sinon elles ne pourront plus être envoyées. La commerçante doit fermer puis rouvrir l'application.",
+    "pos": "Caisse avec stock",
+    "pos_aide": "Produits, stock, caisse (POS), factures et boutique en ligne.",
+    "commande": "Vente sur commande",
+    "commande_aide": "Sans stock : chaque vente est saisie avec prix d'achat, prix de vente, livraison et frais. Bilan du bénéfice net."
+  },
   "commercantes": {
+    "mode_gestion": "Type de boutique",
     "titre": "Commerçantes",
     "url_boutique": "Boutique en ligne",
     "nouvelle": "Nouvelle commerçante",
@@ -115,6 +125,36 @@
     "whatsapp": "WhatsApp",
     "telephone_utilise": "Ce numéro de téléphone est déjà utilisé",
     "confirmation_desactivation": "Désactiver cette commerçante ? Elle ne pourra plus se connecter."
+  },
+  "modification": {
+    "identifiants": "Nouveaux identifiants de connexion",
+    "connexion": "Connexion",
+    "contact": "Nom et contact",
+    "code": "Nouveau code (4 chiffres)",
+    "code_inchange": "Laisser vide pour ne pas changer",
+    "email": "Email",
+    "adresse": "Adresse",
+    "boutique_telephone": "Téléphone de la boutique",
+    "boutique_whatsapp": "WhatsApp de la boutique",
+    "boutique_ville": "Ville de la boutique",
+    "avertissement_telephone": "La commerçante se connectera avec ce nouveau numéro et l'ancien ne marchera plus. Si vous ne saisissez pas de code, un nouveau code sera généré.",
+    "avertissement_domaine": "Le domaine ne sera actif qu'une fois le DNS vérifié.",
+    "erreurs": {
+      "telephone_deja_utilise": "Ce numéro de téléphone est déjà utilisé",
+      "telephone_invalide": "Numéro de téléphone invalide",
+      "whatsapp_invalide": "Numéro WhatsApp invalide",
+      "email_invalide": "Adresse email invalide",
+      "code_invalide": "Le code doit contenir exactement 4 chiffres",
+      "nom_requis": "Un nom est requis, en arabe ou en français",
+      "reserve_super_admin": "Seul un super admin peut changer le numéro de connexion",
+      "sous_domaine_invalide": "Sous-domaine invalide : 3 à 40 caractères, lettres a-z, chiffres et tirets, hors noms réservés (admin, www…)",
+      "sous_domaine_deja_utilise": "Ce sous-domaine est déjà pris par une autre boutique",
+      "domaine_invalide": "Nom de domaine invalide (exemple : maboutique.com)",
+      "domaine_deja_utilise": "Ce domaine est déjà attribué à une autre boutique",
+      "domaine_personnalise_hors_plan": "Le plan de cette boutique n'autorise pas de domaine personnalisé",
+      "valeur_deja_utilisee": "Une de ces valeurs est déjà utilisée par un autre compte",
+      "reseau": "Pas de connexion au serveur"
+    }
   },
   "boutiques": {
     "titre": "Boutiques",

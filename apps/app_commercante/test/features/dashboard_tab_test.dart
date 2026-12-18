@@ -18,7 +18,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 class _TestShop extends ShopController {
   _TestShop(super.client, super.db) {
-    active.value = BoutiquesRow(id: 'shop-1', commercanteId: 'c1', slug: 's', codeBoutique: 'X', devise: 'MRU', langueParDefaut: 'fr', fuseauHoraire: 'Africa/Nouakchott', statut: StatutBoutique.values.first, parametres: const {}, creeLe: DateTime(2026), modifieLe: DateTime(2026));
+    active.value = BoutiquesRow(id: 'shop-1', commercanteId: 'c1', slug: 's', codeBoutique: 'X', devise: 'MRU', langueParDefaut: 'fr', fuseauHoraire: 'Africa/Nouakchott', statut: StatutBoutique.values.first, modeGestion: ModeGestionBoutique.pos, parametres: const {}, creeLe: DateTime(2026), modifieLe: DateTime(2026));
   }
 
   @override

@@ -25,7 +25,7 @@ class ReferentialsPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(l10n.menuReferentials)),
       body: ListView(children: [
-        for (final config in RefConfigs.all)
+        for (final config in shop.orderMode ? RefConfigs.orderMode : RefConfigs.all)
           if (shop.can(config.readPermission))
             ListTile(
               leading: const Icon(Icons.chevron_right),

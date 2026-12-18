@@ -1868,4 +1868,135 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get noImageHint => 'لا توجد صورة؟ اختر أيقونة من القائمة.';
+
+  @override
+  String get osTabSales => 'المبيعات';
+
+  @override
+  String get osTabSummary => 'الملخص';
+
+  @override
+  String get osNewOperation => 'عملية جديدة';
+
+  @override
+  String get osEditOperation => 'تعديل العملية';
+
+  @override
+  String get osSearch => 'بحث: زبون، رقم، نوع';
+
+  @override
+  String get osClientName => 'اسم الزبون';
+
+  @override
+  String get osClientPhone => 'رقم الزبون';
+
+  @override
+  String get osArticle => 'النوع';
+
+  @override
+  String get osQuantity => 'الكمية';
+
+  @override
+  String get osBuyPrice => 'سعر الشراء';
+
+  @override
+  String get osSellPrice => 'سعر البيع';
+
+  @override
+  String get osTotalBuy => 'إجمالي الشراء';
+
+  @override
+  String get osTotalSell => 'إجمالي البيع';
+
+  @override
+  String get osDelivery => 'التوصيل';
+
+  @override
+  String get osCosts => 'التكاليف';
+
+  @override
+  String get osCostType => 'نوع التكلفة';
+
+  @override
+  String get osProfit => 'الربح الصافي';
+
+  @override
+  String get osTotalQuantity => 'إجمالي الكمية';
+
+  @override
+  String get osTotalDelivery => 'إجمالي التوصيل';
+
+  @override
+  String get osTotalCosts => 'إجمالي التكاليف';
+
+  @override
+  String get osSalesProfit => 'الربح من المبيعات';
+
+  @override
+  String get osIndirect => 'التكاليف غير المباشرة';
+
+  @override
+  String get osTotalIndirect => 'مجموع التكاليف غير المباشرة';
+
+  @override
+  String get osUncategorized => 'بدون بند';
+
+  @override
+  String get osSaveAndNew => 'حفظ وإضافة أخرى';
+
+  @override
+  String get osSaved => 'تم تسجيل العملية';
+
+  @override
+  String get osNoOperations => 'لا توجد عمليات في هذه الفترة';
+
+  @override
+  String get osDelete => 'حذف';
+
+  @override
+  String get osDeleteConfirm => 'حذف هذه العملية؟';
+
+  @override
+  String get osDeleteExpenseConfirm => 'حذف هذا المصروف؟';
+
+  @override
+  String get osPeriodToday => 'اليوم';
+
+  @override
+  String get osPeriodMonth => 'هذا الشهر';
+
+  @override
+  String get osPeriodAll => 'الكل';
+
+  @override
+  String get osPeriodCustom => 'فترة';
+
+  @override
+  String get osTableView => 'عرض كجدول';
+
+  @override
+  String get osListView => 'عرض كقائمة';
+
+  @override
+  String get osPending => 'بانتظار المزامنة';
+
+  @override
+  String osAddExpenseTo(String name) {
+    return 'إضافة مصروف: $name';
+  }
+
+  @override
+  String get osEditCategories => 'تعديل البنود';
+
+  @override
+  String get osRefArticles => 'أنواع المنتجات المباعة';
+
+  @override
+  String get osRefCostTypes => 'أنواع التكاليف المباشرة';
+
+  @override
+  String get osRefExpenseCategories => 'بنود المصاريف';
+
+  @override
+  String get osUnit => 'الوحدة (كغ، قطعة…)';
 }

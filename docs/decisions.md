@@ -106,3 +106,18 @@ Devis, BL, avoirs, conversion, transferts, gestion du site depuis le mobile, rap
 - Hors Phase 2 V1 : `admin-impersonate` ; `storefront-sitemap` ; paiements fournisseurs ; favoris / coupons ; modules éditeur Support, base d'aide, paramètres globaux ; facture entre boutiques lors d'un transfert ; export Excel natif (le CSV s'ouvre dans Excel) ; aperçu du site dans un vrai navigateur embarqué (l'aperçu est une maquette qui reprend couleurs, forme, police, grille et style) ; impression Bluetooth sur iOS.
 - Vérification : les tests SQL tournent dans PGlite (Postgres WASM) avec un shim pgTAP ; la CLI Supabase/Docker n'était pas disponible ici (à relancer avec `npx supabase test db`). Les Edge Functions sont typées et leurs modules partagés testés, mais non exécutées face à un projet Supabase réel. L'app Flutter est validée par analyse statique et tests, non exécutée sur un appareil dans cet environnement.
 
+## Boutiques « vente sur commande »
+
+- **Type de boutique** (`boutiques.mode_gestion` : `pos` par défaut, ou `commande`), choisi par l'éditeur à la création dans `app_admin` ; non modifiable par la commerçante. Spécification fonctionnelle : la feuille [مبيعات السمك.xlsx](مبيعات%20السمك.xlsx).
+- **Une opération = une ligne de la feuille** (`operations_vente`). Bénéfice d'une ligne = quantité × (prix de vente − prix d'achat) − livraison − frais ; bénéfice net = somme − dépenses de la période. Les totaux ne sont pas stockés.
+- **Référentiels** : `articles_vente` (créés à la volée, derniers prix reproposés), `types_couts` (frais directs), et `categories_depenses` / `depenses` existantes pour les frais indirects.
+- **Clientes automatiques** : `enregistrer_operation_vente` retrouve la cliente par téléphone (sinon par nom) ou la crée dans `clients`.
+- **Droits** : saisie avec `pos.vendre` ; une vendeuse ne voit que ses propres lignes ; le bilan demande `couts.voir` et `depenses.gerer`.
+- **Hors ligne** : saisies, modifications et suppressions passent par l'outbox existante.
+
+## Modification d'une commerçante par l'éditeur
+
+- Une seule porte d'entrée : l'Edge Function `admin-update-merchant` (noms, contacts, code, numéro de connexion, fiche boutique, sous-domaine, domaine personnalisé). Seuls les champs modifiés sont envoyés.
+- Le secret Auth étant calculé à partir du numéro, un changement de numéro pose toujours un code en même temps (saisi, sinon généré). Il est réservé au super admin.
+- Le sous-domaine est écrit à la fois dans `boutiques.slug` et `domaines_boutique.sous_domaine`.
+- Le changement Auth est la dernière étape (l'ancien mot de passe ne peut pas être restauré) ; en cas d'échec, les écritures en base déjà faites sont annulées.

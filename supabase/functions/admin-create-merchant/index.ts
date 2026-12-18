@@ -3,7 +3,7 @@
 // Le code n'est retourné qu'une fois, à l'administrateur, avec un lien WhatsApp pré-rempli.
 //
 // POST { telephone, nom_ar?, nom_fr?, whatsapp?, email?, ville?, notes?, langue?,
-//        boutique: { nom_ar?, nom_fr?, slug?, type_activite?, devise? } }
+//        boutique: { nom_ar?, nom_fr?, slug?, type_activite?, devise?, mode_gestion?: "pos" | "commande" } }
 import { ErreurHttp, json, lireJson, servir, texte } from "../_shared/http.ts";
 import { emailTechnique, genererCodePin, secretAuth } from "../_shared/code_pin.ts";
 import { exigerAdminPlateforme } from "../_shared/autorisations.ts";
@@ -26,6 +26,8 @@ servir(async (req) => {
   const boutiqueNomAr = texte(boutique, "nom_ar", 120);
   const boutiqueNomFr = texte(boutique, "nom_fr", 120);
   if (!boutiqueNomAr && !boutiqueNomFr) throw new ErreurHttp(400, "donnees_invalides", "nom de boutique requis");
+  const modeGestion = texte(boutique, "mode_gestion", 20) ?? "pos";
+  if (!["pos", "commande"].includes(modeGestion)) throw new ErreurHttp(400, "donnees_invalides", "mode_gestion invalide");
   const langue = texte(corps, "langue", 2) ?? "ar";
   if (!["ar", "fr"].includes(langue)) throw new ErreurHttp(400, "donnees_invalides", "langue invalide");
 
@@ -61,6 +63,7 @@ servir(async (req) => {
         slug: texte(boutique, "slug", 40),
         type_activite: texte(boutique, "type_activite", 80),
         devise: texte(boutique, "devise", 3)?.toUpperCase() ?? "MRU",
+        mode_gestion: modeGestion,
       },
     },
   });

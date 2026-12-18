@@ -8,23 +8,29 @@ import { TAILLE_PAGE, useListe } from '@/lib/useListe'
 import { useBoutiques } from '@/lib/useBoutiques'
 import { urlBoutique } from '@/lib/urlBoutique'
 import { useAuth } from '@/features/auth/AuthProvider'
+import { ChangerTypeDialog } from '@/features/boutiques/ChangerTypeDialog'
+import { ModifierCommercanteDialog } from '@/features/commercantes/ModifierCommercanteDialog'
 import { DataTable } from '@/components/DataTable'
 import { Dialog } from '@/components/Dialog'
 import { Champ, MessageErreur, Statut, TitrePage } from '@/components/ui'
-import type { Tables } from '@/types/database'
+import type { Enums, Tables } from '@/types/database'
+
+const MODES_GESTION = ['pos', 'commande'] as const
 
 interface CodeAffiche {
   telephone: string
   code: string
   lien: string
+  /** Code d'un compte existant (modification), par opposition au code initial d'une création. */
+  modifie?: boolean
 }
 
 function CodeInitial({ code, onFermer }: { code: CodeAffiche; onFermer: () => void }) {
   const { t } = useTranslation()
   return (
-    <Dialog titre={t('commercantes.creee')} onFermer={onFermer}>
+    <Dialog titre={t(code.modifie ? 'modification.identifiants' : 'commercantes.creee')} onFermer={onFermer}>
       <p className="mb-3 text-sm text-discret">{t('commercantes.code_info')}</p>
-      <p className="etiquette">{t('commercantes.code_initial')}</p>
+      <p className="etiquette">{t(code.modifie ? 'commercantes.nouveau_code' : 'commercantes.code_initial')}</p>
       <p className="mb-1 text-center text-4xl font-bold tracking-widest" dir="ltr">{code.code}</p>
       <p className="mb-4 text-center text-sm text-discret" dir="ltr">{code.telephone}</p>
       <div className="flex justify-end gap-2">
@@ -39,12 +45,13 @@ function FormulaireCreation({ onFini }: { onFini: (code: CodeAffiche) => void })
   const { t } = useTranslation()
   const queryClient = useQueryClient()
   const [valeurs, setValeurs] = useState({ telephone: '', nom_ar: '', nom_fr: '', ville: '', whatsapp: '', notes: '', b_nom_ar: '', b_nom_fr: '', b_activite: '', b_slug: '' })
+  const [modeGestion, setModeGestion] = useState<Enums<'mode_gestion_boutique'>>('pos')
   const maj = (cle: keyof typeof valeurs) => (e: { target: { value: string } }) => setValeurs((v) => ({ ...v, [cle]: e.target.value }))
 
   const creation = useMutation({
     mutationFn: () => invoquerFonction<{ telephone: string; code_initial: string; lien_whatsapp: string }>('admin-create-merchant', {
       telephone: valeurs.telephone, nom_ar: valeurs.nom_ar, nom_fr: valeurs.nom_fr, ville: valeurs.ville, whatsapp: valeurs.whatsapp, notes: valeurs.notes,
-      boutique: { nom_ar: valeurs.b_nom_ar, nom_fr: valeurs.b_nom_fr, type_activite: valeurs.b_activite, slug: valeurs.b_slug },
+      boutique: { nom_ar: valeurs.b_nom_ar, nom_fr: valeurs.b_nom_fr, type_activite: valeurs.b_activite, slug: valeurs.b_slug, mode_gestion: modeGestion },
     }),
     onSuccess: (r) => {
       void queryClient.invalidateQueries({ queryKey: ['commercantes'] })
@@ -72,6 +79,20 @@ function FormulaireCreation({ onFini }: { onFini: (code: CodeAffiche) => void })
       <Champ etiquette={t('commercantes.slug')}><input className="input" dir="ltr" pattern="[a-z0-9-]*" value={valeurs.b_slug} onChange={maj('b_slug')} /></Champ>
       <Champ etiquette={t('commun.ville')}><input className="input" value={valeurs.ville} onChange={maj('ville')} /></Champ>
       <Champ etiquette={t('commun.notes')}><input className="input" value={valeurs.notes} onChange={maj('notes')} /></Champ>
+      <fieldset className="sm:col-span-2">
+        <legend className="etiquette">{t('commercantes.mode_gestion')}</legend>
+        <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          {MODES_GESTION.map((mode) => (
+            <label key={mode} className={`flex cursor-pointer gap-2 rounded-lg border p-3 ${modeGestion === mode ? 'border-primaire' : ''}`}>
+              <input type="radio" name="mode_gestion" className="mt-1" value={mode} checked={modeGestion === mode} onChange={() => setModeGestion(mode)} />
+              <span>
+                <span className="block text-sm font-semibold">{t(`mode_gestion.${mode}`)}</span>
+                <span className="block text-xs text-discret">{t(`mode_gestion.${mode}_aide`)}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
       {erreur && <p role="alert" className="text-sm text-danger sm:col-span-2">{erreur}</p>}
       <div className="flex justify-end sm:col-span-2">
         <button className="btn btn-primaire" disabled={creation.isPending}>{t('commun.creer')}</button>
@@ -88,6 +109,8 @@ export function CommercantesPage() {
   const [statut, setStatut] = useState('')
   const [creation, setCreation] = useState(false)
   const [code, setCode] = useState<CodeAffiche | null>(null)
+  const [changementType, setChangementType] = useState<Tables<'commercantes'> | null>(null)
+  const [modification, setModification] = useState<Tables<'commercantes'> | null>(null)
 
   const liste = useListe<Tables<'commercantes'>>(['commercantes', recherche, statut], (a, b) => {
     let q = supabase.from('commercantes').select('*', { count: 'exact' }).order('cree_le', { ascending: false }).range(a, b)
@@ -132,7 +155,7 @@ export function CommercantesPage() {
   const reinitialiser = useMutation({
     mutationFn: async (c: Tables<'commercantes'>) => {
       const r = await invoquerFonction<{ code: string; lien_whatsapp: string }>('reset-pin', { utilisateur_id: c.utilisateur_id })
-      return { telephone: c.telephone, code: r.code, lien: r.lien_whatsapp }
+      return { telephone: c.telephone, code: r.code, lien: r.lien_whatsapp, modifie: true }
     },
     onSuccess: setCode,
   })
@@ -163,12 +186,24 @@ export function CommercantesPage() {
               ) : '—'
             },
           },
+          {
+            cle: 'mode', titre: t('commercantes.mode_gestion'), rendu: (c) => {
+              const siennes = boutiquesAffichees.filter((b) => b.commercante_id === c.id)
+              return siennes.length ? (
+                <div className="flex flex-col">{siennes.map((b) => <span key={b.id}>{t(`mode_gestion.${b.mode_gestion}`)}</span>)}</div>
+              ) : '—'
+            },
+          },
           { cle: 'ville', titre: t('commun.ville'), rendu: (c) => c.ville ?? '—' },
           { cle: 'statut', titre: t('commun.statut'), rendu: (c) => <Statut valeur={c.statut} /> },
           { cle: 'date', titre: t('commun.date'), rendu: (c) => formaterDate(c.cree_le, i18n.language) },
           {
             cle: 'actions', titre: t('commun.actions'), rendu: (c) => (
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
+                <button className="btn btn-primaire" onClick={() => setModification(c)}>{t('commun.modifier')}</button>
+                {boutiquesAffichees.some((b) => b.commercante_id === c.id) && (
+                  <button className="btn" onClick={() => setChangementType(c)}>{t('mode_gestion.changer')}</button>
+                )}
                 <button className="btn" onClick={() => reinitialiser.mutate(c)}>{t('commercantes.reinitialiser_code')}</button>
                 {role === 'super_admin' && (
                   <button className="btn" onClick={() => window.confirm(t('commercantes.confirmation_desactivation')) && basculer.mutate(c)}>
@@ -188,6 +223,14 @@ export function CommercantesPage() {
         </Dialog>
       )}
       {code && <CodeInitial code={code} onFermer={() => setCode(null)} />}
+      {modification && (
+        <ModifierCommercanteDialog commercante={modification} onFermer={() => setModification(null)}
+          onFini={(identifiants) => { setModification(null); if (identifiants) setCode({ ...identifiants, modifie: true }) }} />
+      )}
+      {changementType && (
+        <ChangerTypeDialog titre={`${t('mode_gestion.changer')} — ${nomLocalise(changementType, i18n.language)}`}
+          boutiques={boutiques.filter((b) => b.commercante_id === changementType.id)} onFermer={() => setChangementType(null)} />
+      )}
     </>
   )
 }

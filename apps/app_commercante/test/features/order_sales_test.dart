@@ -1,0 +1,377 @@
+import 'dart:io';
+
+import 'package:app_commercante/core/db/app_database.dart';
+import 'package:app_commercante/core/session/shop_controller.dart';
+import 'package:app_commercante/core/sync/sync_service.dart';
+import 'package:app_commercante/core/types/database_types.dart';
+import 'package:app_commercante/features/order_sales/domain/order_sale.dart';
+import 'package:app_commercante/features/order_sales/order_sales_controller.dart';
+import 'package:app_commercante/features/order_sales/presentation/order_sale_form.dart';
+import 'package:app_commercante/features/order_sales/presentation/order_sales_page.dart';
+import 'package:app_commercante/features/order_sales/presentation/order_summary_page.dart';
+import 'package:app_commercante/l10n/app_localizations.dart';
+import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:drift/native.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+
+/// Les quatre lignes de docs/مبيعات السمك.xlsx, feuille « المبيعات ».
+final excelRows = [
+  OrderSale(id: '1', date: DateTime(2026, 12, 14), quantity: 5, buyPrice: 2000, sellPrice: 3000, clientNameAr: 'أم خالد', clientPhone: '22 45 10 03', articleNameAr: 'سق صغير'),
+  OrderSale(id: '2', date: DateTime(2026, 12, 14), quantity: 4, buyPrice: 2000, sellPrice: 2500, clientNameAr: 'أم خالد', clientPhone: '22 45 10 03', articleNameAr: 'كبارو'),
+  OrderSale(id: '3', date: DateTime(2026, 12, 15), quantity: 2, buyPrice: 1700, sellPrice: 2500, clientNameAr: 'أم خالد', clientPhone: '22 45 10 03', articleNameAr: 'زول'),
+  OrderSale(id: '4', date: DateTime(2026, 12, 16), quantity: 1, buyPrice: 2000, sellPrice: 4000, delivery: 1500, clientNameAr: 'يعلي', clientPhone: '36 30 52 89', articleNameAr: 'فيلة'),
+];
+
+class _Shop extends ShopController {
+  _Shop(super.client, super.db) {
+    active.value = BoutiquesRow(
+      id: 'shop-1', commercanteId: 'c1', slug: 's', codeBoutique: 'X', devise: 'MRU', langueParDefaut: 'ar', fuseauHoraire: 'Africa/Nouakchott',
+      statut: StatutBoutique.actif, modeGestion: ModeGestionBoutique.commande, parametres: const {}, creeLe: DateTime(2026), modifieLe: DateTime(2026),
+    );
+  }
+
+  @override
+  String get shopId => 'shop-1';
+
+  @override
+  bool can(String permission) => active.value != null;
+}
+
+class _Connectivity implements Connectivity {
+  @override
+  Stream<List<ConnectivityResult>> get onConnectivityChanged => const Stream.empty();
+
+  @override
+  Future<List<ConnectivityResult>> checkConnectivity() async => [ConnectivityResult.none];
+}
+
+/// File d'attente réelle, sans tentative d'envoi.
+class _OfflineSync extends SyncService {
+  _OfflineSync(super.client, super.db, super.shop) : super(connectivity: _Connectivity());
+
+  @override
+  Future<void> syncAll() async {}
+}
+
+class _Controller extends OrderSalesController {
+  _Controller(super.client, super.db, super.shop, super.sync);
+
+  Map<String, dynamic>? remote;
+
+  @override
+  Future<Map<String, dynamic>> fetchRemote() async => remote ?? (throw const SocketException('hors ligne'));
+}
+
+/// Contrôleur d'écran : données en mémoire, saisies enregistrées dans une liste.
+class _ScreenController extends OrderSalesController {
+  _ScreenController(super.client, super.db, super.shop, super.sync) {
+    loaded.value = true;
+    period.value = OrderPeriod.all;
+  }
+
+  final saved = <Map<String, dynamic>>[];
+  List<LocalCustomer> customers = const [];
+
+  @override
+  Future<List<LocalCustomer>> loadCustomers() async => customers;
+
+  @override
+  Future<void> save(Map<String, dynamic> payload) async => saved.add(payload);
+
+  @override
+  Future<void> load() async {}
+}
+
+void main() {
+  final client = SupabaseClient('http://localhost:54321', 'cle-publique-de-test', authOptions: const AuthClientOptions(autoRefreshToken: false));
+
+  group('calculs de la feuille Excel', () {
+    test('bénéfice de chaque ligne (colonne L)', () {
+      expect(excelRows.map((s) => s.profit), [5000, 2000, 1600, 500]);
+    });
+
+    test('totaux de la feuille « الملخص »', () {
+      final summary = OrderSummary.of(excelRows, const []);
+      expect(summary.quantity, 12);
+      expect(summary.totalBuy, 23400);
+      expect(summary.totalSell, 34000);
+      expect(summary.delivery, 1500);
+      expect(summary.costs, 0);
+      expect(summary.salesProfit, 9100);
+      expect(summary.netProfit, 9100);
+    });
+
+    test('les dépenses sont retirées du bénéfice net, poste par poste', () {
+      final summary = OrderSummary.of(excelRows, [
+        OrderExpense(id: 'a', amount: 800, date: DateTime(2026, 12, 14), categoryId: 'glace'),
+        OrderExpense(id: 'b', amount: 200, date: DateTime(2026, 12, 15), categoryId: 'glace'),
+        OrderExpense(id: 'c', amount: 600, date: DateTime(2026, 12, 15)),
+      ]);
+      expect(summary.expensesByCategory, {'glace': 1000.0, null: 600.0});
+      expect(summary.netProfit, 7500);
+    });
+  });
+
+  group('périodes', () {
+    final now = DateTime(2026, 12, 17, 23, 30);
+
+    test('aujourd\'hui, ce mois, tout', () {
+      expect(OrderPeriod.today().contains(DateTime(2026, 12, 17), now: now), isTrue);
+      expect(OrderPeriod.today().contains(DateTime(2026, 12, 16), now: now), isFalse);
+      expect(OrderPeriod.month().contains(DateTime(2026, 12, 1), now: now), isTrue);
+      expect(OrderPeriod.month().contains(DateTime(2026, 11, 30), now: now), isFalse);
+      expect(OrderPeriod.all.contains(DateTime(2020), now: now), isTrue);
+    });
+
+    test('période choisie : bornes incluses', () {
+      final period = OrderPeriod.custom(DateTime(2026, 12, 10), DateTime(2026, 12, 15));
+      expect(period.contains(DateTime(2026, 12, 10)), isTrue);
+      expect(period.contains(DateTime(2026, 12, 15)), isTrue);
+      expect(period.contains(DateTime(2026, 12, 16)), isFalse);
+    });
+  });
+
+  group('charge utile et fusion hors ligne', () {
+    Map<String, dynamic> payload(String id, {double quantity = 2, String? clientName = 'أم خالد'}) =>
+        orderSalePayload(id: id, shopId: 'shop-1', date: DateTime(2026, 12, 17), quantity: quantity, buyPrice: 100, sellPrice: 150, articleName: ' زول ', clientName: clientName);
+
+    test('les champs vides ne sont pas envoyés, les noms sont nettoyés', () {
+      final p = payload('x', clientName: '   ');
+      expect(p.containsKey('client'), isFalse);
+      expect(p.containsKey('type_cout_id'), isFalse);
+      expect(p['article'], {'nom': 'زول'});
+      expect(p['date_operation'], '2026-12-17');
+    });
+
+    test('création, modification puis suppression en attente', () {
+      final server = [excelRows[0], excelRows[1]];
+      expect(mergePendingSales(server, [(delete: false, payload: payload('nouvelle'))]).map((s) => s.id), ['nouvelle', '1', '2']);
+
+      final modified = mergePendingSales(server, [(delete: false, payload: payload('1', quantity: 9))]);
+      expect(modified, hasLength(2));
+      expect(modified.singleWhere((s) => s.id == '1').quantity, 9);
+      expect(modified.singleWhere((s) => s.id == '1').pending, isTrue);
+
+      expect(mergePendingSales(server, [(delete: false, payload: payload('n')), (delete: true, payload: {'id': 'n'}), (delete: true, payload: {'id': '2'})]).map((s) => s.id), ['1']);
+    });
+  });
+
+  group('contrôleur sans réseau', () {
+    late AppDatabase db;
+    late _Shop shop;
+    late _OfflineSync sync;
+    late _Controller controller;
+
+    setUp(() {
+      db = AppDatabase(NativeDatabase.memory());
+      shop = _Shop(client, db);
+      sync = _OfflineSync(client, db, shop);
+      controller = _Controller(client, db, shop, sync);
+    });
+    tearDown(() => db.close());
+
+    test('une vente saisie est visible tout de suite, et après un redémarrage', () async {
+      await controller.save(orderSalePayload(id: 'v1', shopId: 'shop-1', date: DateTime.now(), quantity: 3, buyPrice: 100, sellPrice: 160, articleName: 'زول', clientName: 'عائشة', clientPhone: '36 00 00 55'));
+      expect(controller.sales.single.profit, 180);
+      expect(controller.sales.single.pending, isTrue);
+      expect((await db.pendingItems('shop-1')).single.kind, OutboxKind.orderSale);
+
+      final restarted = _Controller(client, db, shop, sync);
+      await restarted.load();
+      expect(restarted.sales.single.id, 'v1');
+    });
+
+    test('la nouvelle cliente est proposée sans attendre la synchronisation, une seule fois', () async {
+      for (final id in ['v1', 'v2']) {
+        await controller.save(orderSalePayload(id: id, shopId: 'shop-1', date: DateTime.now(), quantity: 1, buyPrice: 1, sellPrice: 2, articleName: 'زول', clientName: 'عائشة', clientPhone: id == 'v1' ? '36 00 00 55' : '36000055'));
+      }
+      expect((await controller.loadCustomers()).map((c) => c.telephone), ['36 00 00 55']);
+    });
+
+    test('un produit saisi hors ligne est proposé avec ses prix pour la ligne suivante', () async {
+      await controller.save(orderSalePayload(id: 'v1', shopId: 'shop-1', date: DateTime.now(), quantity: 1, buyPrice: 1700, sellPrice: 2500, articleName: 'زول'));
+      expect(controller.articles.single, {'nom_fr': 'زول', 'prix_achat': 1700.0, 'prix_vente': 2500.0});
+    });
+
+    test('les données du serveur restent lisibles une fois le réseau coupé', () async {
+      controller.remote = {
+        'operations': [
+          {'id': 's1', 'date_operation': '2026-12-16', 'quantite': 1, 'prix_achat': 2000, 'prix_vente': 4000, 'livraison': 1500, 'cout': 0, 'article_nom_ar': 'فيلة'},
+        ],
+        'depenses': [
+          {'id': 'd1', 'montant': 300, 'date_depense': '2026-12-16', 'categorie_id': 'c1'},
+        ],
+      };
+      await controller.load();
+      final offline = _Controller(client, db, shop, sync);
+      await offline.load();
+      offline.period.value = OrderPeriod.all;
+      expect(offline.summary.salesProfit, 500);
+      expect(offline.summary.netProfit, 200);
+    });
+
+    test('une dépense en attente compte dans le bilan et peut être retirée', () async {
+      await controller.addExpense(amount: 450, categoryId: 'glace', date: DateTime.now());
+      expect(controller.expenses.single.pending, isTrue);
+      expect(controller.summary.totalExpenses, 450);
+      await controller.deleteExpense(controller.expenses.single);
+      expect(controller.expenses, isEmpty);
+      expect(await db.pendingItems('shop-1'), isEmpty);
+    });
+  });
+
+  group('écrans', () {
+    late AppDatabase db;
+    late _ScreenController controller;
+
+    setUp(() {
+      Get.testMode = true;
+      db = AppDatabase(NativeDatabase.memory());
+      final shop = Get.put<ShopController>(_Shop(client, db));
+      controller = _ScreenController(client, db, shop, _OfflineSync(client, db, shop));
+    });
+    tearDown(() async {
+      Get.reset();
+      await db.close();
+    });
+
+    Future<void> show(WidgetTester tester, Widget home, {String locale = 'ar'}) async {
+      tester.view.physicalSize = const Size(360 * 3, 800 * 3);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(MaterialApp(
+        locale: Locale(locale),
+        supportedLocales: const [Locale('ar'), Locale('fr')],
+        localizationsDelegates: const [AppLocalizations.delegate, GlobalMaterialLocalizations.delegate, GlobalWidgetsLocalizations.delegate, GlobalCupertinoLocalizations.delegate],
+        home: home,
+      ));
+      await tester.pumpAndSettle();
+    }
+
+    String text(WidgetTester tester, String key) => tester.widget<TextFormField>(find.byKey(Key(key))).controller!.text;
+
+    testWidgets('saisie : le bénéfice se calcule en direct et la ligne part complète', (tester) async {
+      await show(tester, OrderSaleFormPage(controller: controller));
+      await tester.enterText(find.byKey(const Key('os-client-name')), 'يعلي');
+      await tester.enterText(find.byKey(const Key('os-client-phone')), '36 30 52 89');
+      await tester.enterText(find.byKey(const Key('os-article')), 'فيلة');
+      await tester.enterText(find.byKey(const Key('os-quantity')), '1');
+      await tester.enterText(find.byKey(const Key('os-buy')), '2000');
+      await tester.enterText(find.byKey(const Key('os-sell')), '4000');
+      await tester.enterText(find.byKey(const Key('os-delivery')), '1500');
+      await tester.pump();
+      expect(find.descendant(of: find.byKey(const Key('os-profit')), matching: find.text('500 MRU')), findsOneWidget);
+
+      await tester.tap(find.text('حفظ'));
+      await tester.pumpAndSettle();
+      final sent = controller.saved.single;
+      expect(sent['client'], {'nom': 'يعلي', 'telephone': '36 30 52 89'});
+      expect(sent['article'], {'nom': 'فيلة'});
+      expect(sent['livraison'], 1500);
+      expect(sent['cout'], 0);
+    });
+
+    testWidgets('saisie : rien ne part sans produit, quantité ni prix', (tester) async {
+      await show(tester, OrderSaleFormPage(controller: controller));
+      await tester.tap(find.text('حفظ'));
+      await tester.pumpAndSettle();
+      expect(controller.saved, isEmpty);
+    });
+
+    testWidgets('saisie : une cliente connue et un produit connu se choisissent en un toucher', (tester) async {
+      controller.customers = [const LocalCustomer(id: 'c1', boutiqueId: 'shop-1', nomAr: 'أم خالد', telephone: '22 45 10 03', solde: 0)];
+      controller.articles.add({'id': 'a1', 'nom_ar': 'كبارو', 'prix_achat': 2000, 'prix_vente': 2500});
+      await show(tester, OrderSaleFormPage(controller: controller));
+
+      await tester.tap(find.text('أم خالد · \u206622 45 10 03\u2069'));
+      await tester.pumpAndSettle();
+      expect(text(tester, 'os-client-phone'), '22 45 10 03');
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'كبارو'));
+      await tester.pumpAndSettle();
+      expect(text(tester, 'os-buy'), '2000');
+      expect(text(tester, 'os-sell'), '2500');
+
+      await tester.enterText(find.byKey(const Key('os-quantity')), '4');
+      await tester.tap(find.text('حفظ'));
+      await tester.pumpAndSettle();
+      expect(controller.saved.single['client'], {'id': 'c1', 'nom': 'أم خالد', 'telephone': '22 45 10 03'});
+      expect(controller.saved.single['article'], {'id': 'a1', 'nom': 'كبارو'});
+    });
+
+    testWidgets('saisie : « enregistrer + autre » garde la cliente et vide la ligne', (tester) async {
+      await show(tester, OrderSaleFormPage(controller: controller));
+      await tester.enterText(find.byKey(const Key('os-client-name')), 'أم خالد');
+      await tester.enterText(find.byKey(const Key('os-article')), 'زول');
+      await tester.enterText(find.byKey(const Key('os-quantity')), '٢');
+      await tester.enterText(find.byKey(const Key('os-buy')), '1700');
+      await tester.enterText(find.byKey(const Key('os-sell')), '2500');
+      await tester.tap(find.text('حفظ وإضافة أخرى'));
+      await tester.pumpAndSettle();
+
+      expect(controller.saved.single['quantite'], 2, reason: 'les chiffres arabes sont acceptés');
+      expect(text(tester, 'os-client-name'), 'أم خالد');
+      expect(text(tester, 'os-article'), isEmpty);
+      expect(text(tester, 'os-quantity'), isEmpty);
+      expect(text(tester, 'os-sell'), isEmpty);
+    });
+
+    testWidgets('modification : la ligne est préremplie et garde son identifiant', (tester) async {
+      await show(tester, OrderSaleFormPage(controller: controller, sale: excelRows[3]));
+      expect(text(tester, 'os-delivery'), '1500');
+      await tester.enterText(find.byKey(const Key('os-sell')), '4500');
+      await tester.tap(find.text('حفظ'));
+      await tester.pumpAndSettle();
+      expect(controller.saved.single['id'], '4');
+      expect(controller.saved.single['prix_vente'], 4500);
+      expect(controller.saved.single['date_operation'], '2026-12-16');
+    });
+
+    for (final locale in ['ar', 'fr']) {
+      testWidgets('bilan ($locale) : les chiffres de la feuille « الملخص », sans débordement', (tester) async {
+        controller.sales.assignAll(excelRows);
+        controller.expenseCategories.add({'id': 'glace', 'nom_ar': 'الثلج', 'nom_fr': 'Glace'});
+        controller.expenses.add(OrderExpense(id: 'e1', amount: 1100, date: DateTime(2026, 12, 15), categoryId: 'glace'));
+        await show(tester, Scaffold(body: OrderSummaryPage(controller: controller)), locale: locale);
+        void expectLine(String key, String value) => expect(find.descendant(of: find.byKey(Key(key)), matching: find.text(value)), findsOneWidget, reason: key);
+        expectLine('os-sum-quantity', '12');
+        expectLine('os-sum-buy', '23,400 MRU');
+        expectLine('os-sum-sell', '34,000 MRU');
+        expectLine('os-sum-delivery', '1,500 MRU');
+        expectLine('os-sum-costs', '0 MRU');
+        expectLine('os-sum-profit', '9,100 MRU');
+        await tester.scrollUntilVisible(find.byKey(const Key('os-sum-net')), 200, scrollable: find.byType(Scrollable).last);
+        expect(tester.widget<Text>(find.byKey(const Key('os-sum-net'))).data, '8,000 MRU');
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('ventes : liste puis tableau aux douze colonnes de la feuille', (tester) async {
+      controller.sales.assignAll(excelRows);
+      await show(tester, OrderSalesPage(controller: controller));
+      expect(find.text('+5,000 MRU'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.tap(find.byKey(const Key('os-view-toggle')));
+      await tester.pumpAndSettle();
+      final table = tester.widget<DataTable>(find.byType(DataTable));
+      expect(table.columns.map((c) => (c.label as Text).data), [
+        'اسم الزبون', 'رقم الزبون', 'النوع', 'الكمية', 'سعر الشراء', 'سعر البيع', 'إجمالي الشراء', 'إجمالي البيع', 'التوصيل', 'التكاليف', 'نوع التكلفة', 'الربح الصافي',
+      ]);
+      expect(table.rows, hasLength(4));
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('ventes : recherche par cliente', (tester) async {
+      controller.sales.assignAll(excelRows);
+      await show(tester, OrderSalesPage(controller: controller));
+      await tester.enterText(find.byType(TextField), 'يعلي');
+      await tester.pumpAndSettle();
+      expect(find.byType(Card), findsOneWidget);
+    });
+  });
+}
